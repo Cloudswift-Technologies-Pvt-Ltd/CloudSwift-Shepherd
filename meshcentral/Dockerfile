@@ -1,6 +1,6 @@
 # MeshCentral (Apache-2.0) is the device-management core from the prototype:
 # agents, live screen, terminal, files, events. Shepherd features are built around it.
-FROM node:22-alpine
+FROM node:26-alpine
 
 ARG MESHCENTRAL_VERSION=1.3.3
 
