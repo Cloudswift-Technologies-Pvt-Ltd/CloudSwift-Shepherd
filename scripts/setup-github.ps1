@@ -27,9 +27,16 @@ if ($Mergers.Count -eq 0) { $Mergers = @($me) }
 if ($ProductionReviewers.Count -eq 0) { $ProductionReviewers = @($me) }
 
 function Invoke-GhJson([string]$Method, [string]$Path, $Body) {
+  # Write to a file: Windows PowerShell 5.1 re-encodes text piped to native programs.
   $json = $Body | ConvertTo-Json -Depth 10 -Compress
-  $json | gh api -X $Method $Path --input - | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw "gh api $Method $Path failed" }
+  $tmp = [System.IO.Path]::GetTempFileName()
+  try {
+    [System.IO.File]::WriteAllText($tmp, $json, (New-Object System.Text.UTF8Encoding $false))
+    gh api -X $Method $Path --input $tmp | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "gh api $Method $Path failed" }
+  } finally {
+    Remove-Item $tmp -ErrorAction SilentlyContinue
+  }
 }
 
 Write-Host "Repo settings: squash merges only, delete branches after merge"
@@ -77,10 +84,17 @@ Write-Host "Environment: production (needs approval; deploys from main or v* rel
 $reviewers = foreach ($login in $ProductionReviewers) {
   @{ type = "User"; id = [int](gh api "users/$login" --jq .id) }
 }
-Invoke-GhJson PUT "repos/$Repo/environments/production" @{
-  reviewers                = @($reviewers)
-  prevent_self_review      = $false
-  deployment_branch_policy = @{ protected_branches = $false; custom_branch_policies = $true }
+try {
+  Invoke-GhJson PUT "repos/$Repo/environments/production" @{
+    reviewers                = @($reviewers)
+    prevent_self_review      = $false
+    deployment_branch_policy = @{ protected_branches = $false; custom_branch_policies = $true }
+  }
+} catch {
+  Write-Warning "Required reviewers need GitHub Team on private repos. Creating production without them: only people with Write access can start a production deploy."
+  Invoke-GhJson PUT "repos/$Repo/environments/production" @{
+    deployment_branch_policy = @{ protected_branches = $false; custom_branch_policies = $true }
+  }
 }
 foreach ($policy in @(@{ name = "main"; type = "branch" }, @{ name = "v*"; type = "tag" })) {
   try { Invoke-GhJson POST "repos/$Repo/environments/production/deployment-branch-policies" $policy } catch { }
