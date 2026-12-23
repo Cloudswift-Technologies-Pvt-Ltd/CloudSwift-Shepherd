@@ -17,19 +17,19 @@ Work summaries (proposal 3) belong to CloudPulse, not this repo.
 
 | Week | Maintainer | Intern 1: Platform & Security | Intern 2: Backend & Assistant | Intern 3: Monitoring & AI |
 |---|---|---|---|---|
-| **1** | First Azure deploy, add interns, create issues and board | 1.1 Local stack + enrol a laptop · 1.2 Health checks | 2.1 API layout · **2.4 MeshCentral client** (top priority) | 3.1 Metrics design note · 3.2 Agent collector script |
+| **1** | First Azure deploy, add interns, create issues and board | 1.1 Local stack + enrol a laptop · 1.2 Health checks · **1.14 Prototype features check on Azure** | 2.1 API layout · **2.4 MeshCentral client** (top priority) | 3.1 Metrics design note · 3.2 Agent collector script |
 | **2** | Review PRs daily · decide open questions | 1.3 MongoDB · 1.4 Custom domain · 1.5 Backups | 2.2 Database · 2.3 Admin sign-in and roles · 2.5 Audit log | 3.3 Ingest endpoint and storage · 3.4 Health charts |
 | **3** | Mid-month demo on Azure | 1.6 Employee consent · 1.7 View vs control notice · 1.8 IT Admins only | 2.6 Choose LLM · 2.7 `/assistant/ask` · 2.8 Permission filter | 3.5 Rule-based alerts · 3.6 Anomaly detection |
-| **4** | Final review · deploy and tag **v0.1.0** | 1.9 Emergency access · 1.10 Audit report | 2.9 Chat box in dashboard · 2.10 Question log | 3.8 Plain-English alerts · 3.9 Approved actions list |
+| **4** | Final review · deploy and tag **v0.1.0** | 1.9 Emergency access · 1.10 Audit report · 1.15 Website blocking | 2.9 Chat box in dashboard · 2.10 Question log | 3.8 Plain-English alerts · 3.9 Approved actions list |
 
 ### Milestones
 
 | End of | Everyone can see |
 |---|---|
-| Week 1 | Shepherd live on Azure; every intern runs the stack locally; MeshCentral client merged |
+| Week 1 | Shepherd live on Azure with every prototype feature checked and working; every intern runs the stack locally; MeshCentral client merged |
 | Week 2 | Platform solid (MongoDB, domain, backups); API has a database, sign-in and audit log; a test laptop sends metrics every 5 minutes |
 | Week 3 | Remote sessions need employee consent; the assistant answers "which laptops have the firewall off?"; first alerts fire |
-| Week 4 | Demo of everything above, end to end; **v0.1.0** deployed |
+| Week 4 | Website blocking pushed from the repo; demo of everything above, end to end; **v0.1.0** deployed |
 
 ### Month 2 (Phase 3)
 
@@ -53,6 +53,8 @@ Copy this into the GitHub Project board, one issue per line.
 - [ ] 1.8 Remote access for IT Admins only
 - [ ] 1.9 Emergency access with reason
 - [ ] 1.10 Session audit report (CSV)
+- [ ] 1.14 Prototype features check on Azure
+- [ ] 1.15 Website blocking policy
 - _Month 2:_ 1.11 Zero-trust design note, 1.12 Device trust policy engine, 1.13 Entra ID Conditional Access
 
 **Intern 2**
@@ -122,6 +124,7 @@ Copy this into the GitHub Project board, one issue per line.
 | 1.3 | Move MeshCentral from NeDB to MongoDB (Azure Cosmos DB for MongoDB vCore) in Bicep, with the connection string kept in Key Vault | Azure runs on MongoDB and a restart loses nothing |
 | 1.4 | Add a custom domain (e.g. `shepherd.oncloudswift.com`) with a managed certificate to the MeshCentral app | Agents connect on the custom domain |
 | 1.5 | Turn on nightly MeshCentral backups to Azure Storage, and write a restore guide | A restore has been tested once on Azure |
+| 1.14 | **Prototype features check (week 1):** install the agent on a test laptop from the Azure deployment and confirm every built-in feature works: device list and groups, health (antivirus, updates, firewall, Defender), signed-in user and idle time, 7-day power history, live screen and remote control, files (upload, download, rename, delete), terminal, hardware and network details, installed software and uninstall, pop-up messages, event log. Record the results in [features.md](features.md) | Every row in [features.md](features.md) is marked working on Azure, or has an issue opened for it |
 
 ### Phase 2: Safer remote access (proposal 5)
 
@@ -132,6 +135,7 @@ Copy this into the GitHub Project board, one issue per line.
 | 1.8 | Limit remote access to an "IT Admins" group; everyone else can only view the device list | A non-admin account can't open a session |
 | 1.9 | Emergency access: a separate group that skips consent but must enter a reason, recorded in the event log | Every emergency session in the log has a reason and a name |
 | 1.10 | Audit report: export sessions (admin, device, start, end, duration, actions) as CSV, working with Intern 2's API | The maintainer can download last month's sessions |
+| 1.15 | **Website blocking:** rebuild the prototype's `block_websites.ps1` in `meshcentral/scripts/` (block list for Chrome, Edge and Brave through browser policies; private browsing, guest mode and Brave Tor off), with the block list in a reviewed file and an unblock script | Pushed to a test laptop from the dashboard, `chrome://policy` shows the rules, and the unblock script removes them |
 
 ### Phase 3: Zero-trust access (proposal 4): month 2
 

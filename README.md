@@ -25,7 +25,7 @@ IT dashboard (browser)
 | [infra/](infra/) | Azure resources as Bicep: Container Apps, storage, logs |
 | [.github/workflows/](.github/workflows/) | CI on every PR; publishes images from `main` |
 | [scripts/](scripts/) | GitHub setup and the Azure deploy script |
-| [docs/](docs/) | Architecture, Azure, decisions, and [team roles and tasks](docs/roles.md) |
+| [docs/](docs/) | [Feature list](docs/features.md), [team roles and tasks](docs/roles.md), architecture, Azure and decisions |
 
 ## Run it locally
 
