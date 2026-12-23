@@ -24,7 +24,7 @@ The default region is Central India.
 ## One-time setup (a maintainer, once)
 
 1. Create the GitHub repo and push `main`.
-2. Configure GitHub: protected `main`, merging limited to maintainers, environments and labels.
+2. Configure GitHub: merge settings, environments and labels. On the free plan, merging is limited by access instead of branch protection: contributors get **Triage** and work from forks, so only the maintainer (Write) can merge.
 
    ```powershell
    gh auth login
@@ -41,7 +41,7 @@ The default region is Central India.
 4. In GitHub > Actions, run **Infra** for staging. This creates the resources, with placeholder images.
 5. Run **Deploy** for staging. This builds and rolls out the real images.
 6. Open MeshCentral at the `meshUrl` shown in the Infra run summary and create the admin account **straight away**: the first account created becomes the admin.
-7. Repeat steps 4–6 for production when ready. Those runs wait for approval.
+7. Repeat steps 4–6 for production when ready.
 
 ## Day to day
 
@@ -50,8 +50,8 @@ The default region is Central India.
 | Open or update a PR | CI runs. Nothing deploys |
 | Merge a PR that changes `api/` or `meshcentral/` | Deploy runs to staging. Only the changed services are rebuilt and restarted |
 | Merge a PR that changes `infra/` | Infra runs on staging |
-| Publish a release `v*` | Deploy to production waits for approval |
-| Run Infra manually for production | Updates production resources, after approval |
+| Publish a release `v*` (maintainer only) | Deploy to production |
+| Run Infra manually for production (maintainer only) | Updates production resources |
 
 ## GitHub variables
 

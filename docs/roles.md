@@ -94,15 +94,15 @@ Copy this into the GitHub Project board, one issue per line.
 
 ## Maintainer
 
-**Access:** Admin on the repo, Owner on both Azure resource groups. The only person who can merge and approve production deploys.
+**Access:** Admin on the repo, Owner on both Azure resource groups. The only person with Write access, so the only person who can merge, publish releases and deploy to production.
 
 **Tasks**
 
 1. Run `scripts/setup-github.ps1` and `scripts/setup-azure.ps1`, then the first Infra and Deploy runs. See [azure.md](azure.md).
-2. Add the three interns to the org with **Write** access, and fill in the table above.
+2. Add the three interns to the org as members, give each the **Triage** role on this repo (never Write or Admin), and fill in the table above.
 3. Create a GitHub Project board and turn every task below into an issue, assigned and labelled.
 4. Review every PR within one working day, then merge it (squash) or request changes.
-5. Publish releases (`gh release create vX.Y.Z --generate-notes`) and approve production deploys.
+5. Publish releases (`gh release create vX.Y.Z --generate-notes`), which deploys to production.
 6. Decide the open questions in [decisions.md](decisions.md) and record each answer.
 7. Hold a 30-minute review each week: demo of what's merged, and next week's issues.
 
@@ -111,7 +111,7 @@ Copy this into the GitHub Project board, one issue per line.
 ## Intern 1: Platform & Security
 
 **Owns:** `meshcentral/`, `infra/`, and remote-access safety. Labels: `area: meshcentral`, `area: infra`.
-**Access:** Write on the repo, **Reader** on the staging resource group (to see logs). No production access.
+**Access:** Triage on the repo (works from a fork), **Reader** on the staging resource group (to see logs). No production access.
 
 ### Phase 1: Get the platform solid
 
@@ -146,7 +146,7 @@ Copy this into the GitHub Project board, one issue per line.
 ## Intern 2: Backend & IT Assistant
 
 **Owns:** `api/`: structure, the MeshCentral client, the assistant and lost devices. Label: `area: api`.
-**Access:** Write on the repo. No Azure access needed: debug in staging through the maintainer or Intern 1.
+**Access:** Triage on the repo (works from a fork). No Azure access needed: debug in staging through the maintainer or Intern 1.
 
 ### Phase 1: API foundations
 
@@ -182,7 +182,7 @@ Copy this into the GitHub Project board, one issue per line.
 ## Intern 3: Monitoring & AI
 
 **Owns:** device metrics, predictions, anomaly detection and self-healing. Label: `area: api` plus `ml`.
-**Access:** Write on the repo. Uses Intern 2's MeshCentral client (task 2.4).
+**Access:** Triage on the repo (works from a fork). Uses Intern 2's MeshCentral client (task 2.4).
 
 ### Phase 1: Collect the data
 

@@ -100,6 +100,25 @@ foreach ($policy in @(@{ name = "main"; type = "branch" }, @{ name = "v*"; type 
   try { Invoke-GhJson POST "repos/$Repo/environments/production/deployment-branch-policies" $policy } catch { }
 }
 
+Write-Host "Forks: contributors (Triage role) work from private forks"
+$org = $Repo.Split("/")[0]
+try { Invoke-GhJson PATCH "orgs/$org" @{ members_can_fork_private_repositories = $true } } catch { Write-Warning "Could not allow private forks for the org. An org owner must turn this on. $_" }
+Invoke-GhJson PATCH "repos/$Repo" @{ allow_forking = $true }
+
+Write-Host "CI on fork pull requests (no secrets, read-only token)"
+$forkCi = @{
+  run_workflows_from_fork_pull_requests = $true
+  send_write_tokens_to_workflows        = $false
+  send_secrets_and_variables            = $false
+  require_approval_for_fork_pr_workflows = $false
+}
+try {
+  Invoke-GhJson PUT "orgs/$org/actions/permissions/fork-pr-workflows-private-repos" $forkCi
+  Invoke-GhJson PUT "repos/$Repo/actions/permissions/fork-pr-workflows-private-repos" $forkCi
+} catch {
+  Write-Warning "Could not enable CI for fork PRs. Run 'gh auth refresh -h github.com -s admin:org' as an org owner and re-run, or turn on 'Run workflows from fork pull requests' under org Settings > Actions > General. $_"
+}
+
 Write-Host "Labels"
 $labels = @{
   "area: api"         = "1d76db"

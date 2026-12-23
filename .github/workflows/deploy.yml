@@ -1,7 +1,7 @@
 name: Deploy
 
 # main          -> staging     (automatic)
-# release       -> production  (needs approval on the production environment)
+# release       -> production  (only the maintainer can publish releases)
 # manual run    -> either
 #
 # Images are tagged with the git tree hash of their folder, so a service is only

@@ -1,8 +1,8 @@
 name: Infra
 
 # Creates or updates the Azure resources in infra/main.bicep.
-# Changes to infra/ on main go to staging; production is a manual run that
-# needs approval on the production environment.
+# Changes to infra/ on main go to staging; production is a manual run, which
+# only the maintainer (the only person with Write access) can start.
 on:
   push:
     branches: [main]

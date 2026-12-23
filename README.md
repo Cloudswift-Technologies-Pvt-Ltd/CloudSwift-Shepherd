@@ -53,13 +53,13 @@ uv run pytest
 |---|---|---|
 | Local | `docker compose up` | none |
 | Staging | a PR is merged to `main` | none |
-| Production | a GitHub release (tag `v*`) is published | a maintainer approves the run |
+| Production | a GitHub release (tag `v*`) is published | only the maintainer can publish releases |
 
 Details in [docs/azure.md](docs/azure.md).
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md). In short: branch from `main`, open a PR, CI must pass, and a maintainer reviews and merges. Nobody pushes to `main` directly.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). In short: fork the repo, open a PR from your fork, CI must pass, and the maintainer reviews and merges. Only the maintainer has Write access.
 
 Security problems: see [SECURITY.md](SECURITY.md). Don't open a public issue.
 
