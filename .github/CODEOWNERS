@@ -1,0 +1,11 @@
+# Who must review changes to each part of the repo.
+# Replace the user with a team once it exists, e.g. @Cloudswift-Technologies-Pvt-Ltd/shepherd-maintainers
+# Later lines win over earlier ones.
+
+*                       @0xnithinmys
+
+# Production access and security-sensitive areas need a maintainer every time.
+/infra/                 @0xnithinmys
+/.github/               @0xnithinmys
+/meshcentral/           @0xnithinmys
+/scripts/               @0xnithinmys

@@ -1,0 +1,74 @@
+name: Infra
+
+# Creates or updates the Azure resources in infra/main.bicep.
+# Changes to infra/ on main go to staging; production is a manual run that
+# needs approval on the production environment.
+on:
+  push:
+    branches: [main]
+    paths:
+      - infra/**
+      - .github/workflows/infra.yml
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which environment to update
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy infrastructure
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'staging' }}
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      ENV_NAME: ${{ inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Bicep
+        run: |
+          set -euo pipefail
+          [ -n "$RG" ] || { echo "::error::Set the AZURE_RESOURCE_GROUP variable on this GitHub environment."; exit 1; }
+          short=$([ "$ENV_NAME" = production ] && echo prod || echo stg)
+
+          # Keep whatever images are running now, so an infra change never rolls an app back.
+          current_image() {
+            local img
+            img=$(az containerapp show -n "$1" -g "$RG" --query "properties.template.containers[0].image" -o tsv 2>/dev/null || true)
+            case "$img" in *k8se/quickstart*) img="" ;; esac
+            echo "$img"
+          }
+          api_image=$(current_image "shepherd-api-$short")
+          mesh_image=$(current_image "shepherd-mesh-$short")
+
+          az deployment group create \
+            --name "shepherd-${GITHUB_RUN_ID}" \
+            -g "$RG" \
+            -f infra/main.bicep \
+            -p "infra/env/$ENV_NAME.bicepparam" \
+            -p apiImage="$api_image" meshImage="$mesh_image" \
+            --query properties.outputs -o json | tee outputs.json
+
+          {
+            echo "### $ENV_NAME"
+            echo '```json'
+            cat outputs.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

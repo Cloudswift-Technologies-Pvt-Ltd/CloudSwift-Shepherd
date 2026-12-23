@@ -1,0 +1,27 @@
+# Local development: runs the same containers that Azure runs.
+#   docker compose up --build
+# API:          http://localhost:8000/healthz
+# MeshCentral:  http://localhost:8080  (first account you create becomes admin)
+services:
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      SHEPHERD_ENVIRONMENT: local
+      SHEPHERD_MESHCENTRAL_URL: http://meshcentral:8080
+
+  meshcentral:
+    build: ./meshcentral
+    ports:
+      - "8080:8080"
+    environment:
+      MESH_HOSTNAME: localhost
+      MESH_ALIAS_PORT: "8080"
+    volumes:
+      - mesh-data:/opt/meshcentral/meshcentral-data
+      - mesh-files:/opt/meshcentral/meshcentral-files
+
+volumes:
+  mesh-data:
+  mesh-files:

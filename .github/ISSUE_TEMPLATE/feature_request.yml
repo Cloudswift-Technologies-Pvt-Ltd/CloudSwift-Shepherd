@@ -1,0 +1,34 @@
+name: Feature
+description: A new capability or an improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who has this problem and what does it cost them today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should Shepherd do?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Proposal area
+      options:
+        - 1. Conversational IT assistant
+        - 2. Predictive monitoring and self-healing
+        - 4. Zero-trust device access
+        - 5. Safer remote access and audit logs
+        - 6. Lost device response
+        - Other
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Employee impact
+      description: Does this collect new data from laptops, or let IT do something new to them? How will the employee know?
