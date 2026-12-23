@@ -20,7 +20,6 @@ If a key, password or token is committed, pasted into a PR or shown in a log:
 
 ## How the pipeline stays safe
 
-- GitHub signs in to Azure with OIDC: there are no Azure passwords stored in GitHub.
-- Staging and production use separate Azure identities, and each can touch only its own resource group.
-- Only the maintainer has Write access, so only the maintainer can merge, release or deploy to production. Contributors work from forks.
-- Container Apps pull images with a managed identity: there are no registry passwords.
+- GitHub never signs in to Azure, and holds no Azure credentials. Only the maintainer deploys, from their own signed-in laptop.
+- Only the maintainer has Write access, so only the maintainer can merge. Contributors work from forks.
+- Images are public on ghcr.io, so they must never contain secrets. Settings come from environment variables set in Azure.

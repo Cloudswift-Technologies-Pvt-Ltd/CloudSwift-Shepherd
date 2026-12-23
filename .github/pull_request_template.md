@@ -15,4 +15,4 @@
 - [ ] No secrets, keys, `.env` files or real employee data in this PR
 - [ ] Anything that touches an employee's laptop (remote access, commands, blocking, data collection) follows the rules in [CLAUDE.md](../CLAUDE.md#hard-rules)
 - [ ] Docs updated if behaviour or setup changed
-- [ ] Infra changes: I know this deploys to staging when merged
+- [ ] Infra changes: I've told the maintainer, who deploys them with `deploy.ps1 -InfraOnly`

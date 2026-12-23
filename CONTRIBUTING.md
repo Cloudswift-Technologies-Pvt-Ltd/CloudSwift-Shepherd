@@ -7,7 +7,7 @@ This repo is internal to CloudSwift. This page is everything you need to make a 
 1. **Work in your fork.** Contributors have the **Triage** role: you can manage issues and PRs, but you can't push to this repo. You push to your own fork and open a pull request from it.
 2. **CI must be green** before a PR can be merged.
 3. **Only the maintainer merges.** You open the PR and respond to review. The maintainer approves and squash-merges it.
-4. **Merged means deployed to staging.** Treat every merge as a release to staging.
+4. **Merged means published.** Every merge to `main` builds and publishes images, and the maintainer deploys them to Azure. Treat every merge as release-ready.
 5. **No secrets in git.** No keys, passwords, `.env` files, connection strings or real employee data, not even in a branch you'll delete later. If one slips in, tell a maintainer straight away: deleting the commit isn't enough, the secret must be rotated.
 6. **Respect employees.** Anything that touches a laptop follows the [hard rules in CLAUDE.md](CLAUDE.md#hard-rules). Label those PRs `privacy review`.
 
@@ -102,13 +102,13 @@ Run the same commands locally before you push and you'll rarely see a red build.
 - Reply to every comment, either with a change or with a reason. The maintainer won't merge while conversations are unresolved.
 - If you push after an approval, ask for a fresh review: the final code must be the reviewed code.
 
-## Releasing to production
+## Deploying to Azure
 
 Maintainers only:
 
-1. Check that staging looks right.
-2. Publish a GitHub release with a tag like `v0.3.0` and generated notes: `gh release create v0.3.0 --generate-notes`.
-3. The **Deploy** workflow deploys to production. Watch it in the Actions tab. Only the maintainer can publish releases, because contributors don't have Write access.
+1. Wait for the **Publish images** workflow on `main` to go green.
+2. Run `.\scripts\deploy.ps1`. See [docs/azure.md](docs/azure.md).
+3. Optionally mark the version: `gh release create v0.3.0 --generate-notes`.
 
 ## Dependencies
 

@@ -62,6 +62,4 @@ jobs:
         run: |
           az bicep install
           az bicep build -f infra/main.bicep --stdout > /dev/null
-          for p in infra/env/*.bicepparam; do
-            az bicep build-params -f "$p" --stdout > /dev/null
-          done
+          az bicep build-params -f infra/main.bicepparam --stdout > /dev/null

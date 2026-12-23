@@ -1,69 +1,70 @@
 # Azure and deployment
 
+There is one environment, deployed from `main`.
+
+```
+merge to main ──> GitHub builds images ──> ghcr.io (public) ──> maintainer runs deploy.ps1 ──> Azure
+```
+
+- GitHub never signs in to Azure, so there are no Azure credentials in GitHub and no role assignments.
+- The repo is public, so its images on ghcr.io are public, and Azure pulls them without a password.
+- Deploying needs only **Contributor** on the resource group.
+
 ## What runs where
 
-Each environment has its own resource group, with the same resources in both:
+Resource group `rg-shepherd-prod`, subscription "Microsoft Azure Sponsorship", region Central India.
 
 | Resource | Name | Purpose |
 |---|---|---|
-| Container Apps environment | `cae-shepherd-<stg/prod>` | Runs both apps |
-| Container App | `shepherd-api-<stg/prod>` | Shepherd API, port 8000, scales 0–3 (staging) or 1–3 (production) |
-| Container App | `shepherd-mesh-<stg/prod>` | MeshCentral, port 8080, always exactly 1 replica |
-| Container registry | `crshepherd<env><hash>` | Images, pushed by CI |
-| Storage account | `stshepherd<env><hash>` | Azure Files shares `mesh-data` and `mesh-files` |
-| Managed identity | `id-shepherd-<stg/prod>` | Lets the apps pull images, with no passwords |
-| Log Analytics | `log-shepherd-<env>-<hash>` | App logs, kept 30 days |
+| Container Apps environment | `cae-shepherd-prod` | Runs both apps |
+| Container App | `shepherd-api-prod` | Shepherd API, port 8000, scales 0–3 |
+| Container App | `shepherd-mesh-prod` | MeshCentral, port 8080, always exactly 1 replica |
+| Storage account | `stshepherdprod<hash>` | Azure Files shares `mesh-data` and `mesh-files` |
+| Log Analytics | `log-shepherd-prod-<hash>` | App logs, kept 30 days |
 
-| Environment | Resource group |
+Images:
+
+| Image | Built from |
 |---|---|
-| staging | `rg-shepherd-stg` |
-| production | `rg-shepherd-prod` |
+| `ghcr.io/cloudswift-technologies-pvt-ltd/shepherd-api` | `api/` |
+| `ghcr.io/cloudswift-technologies-pvt-ltd/shepherd-meshcentral` | `meshcentral/` |
 
-The default region is Central India.
+Each image is tagged with the git tree hash of its folder, plus `latest`.
 
-## One-time setup (a maintainer, once)
+## Deploying (maintainer)
 
-1. Create the GitHub repo and push `main`.
-2. Configure GitHub: merge settings, environments and labels. On the free plan, merging is limited by access instead of branch protection: contributors get **Triage** and work from forks, so only the maintainer (Write) can merge.
-
-   ```powershell
-   gh auth login
-   .\scripts\setup-github.ps1
-   ```
-
-3. Configure Azure: resource groups, GitHub's sign-in (OIDC), roles, and GitHub variables. Run `az login` first, as someone who can create app registrations and assign roles.
+1. Merge PRs to `main`. The **Publish images** workflow builds and publishes the images. Wait for it to go green in the Actions tab.
+2. From the repo folder on your laptop:
 
    ```powershell
    az login
-   .\scripts\setup-azure.ps1 -SubscriptionId <subscription-id>
+   git pull
+   .\scripts\deploy.ps1
    ```
 
-4. In GitHub > Actions, run **Infra** for staging. This creates the resources, with placeholder images.
-5. Run **Deploy** for staging. This builds and rolls out the real images.
-6. Open MeshCentral at the `meshUrl` shown in the Infra run summary and create the admin account **straight away**: the first account created becomes the admin.
-7. Repeat steps 4–6 for production when ready.
+   This creates or updates the Azure resources and points both apps at the images built from `main`. A service whose code didn't change keeps its tag and doesn't restart.
+3. **First deploy only:** open the MeshCentral URL the script prints and create the admin account straight away. The first account created becomes the admin.
+
+To change only Azure resources (an `infra/` change) without touching the running images:
+
+```powershell
+.\scripts\deploy.ps1 -InfraOnly
+```
 
 ## Day to day
 
 | You do | What happens |
 |---|---|
-| Open or update a PR | CI runs. Nothing deploys |
-| Merge a PR that changes `api/` or `meshcentral/` | Deploy runs to staging. Only the changed services are rebuilt and restarted |
-| Merge a PR that changes `infra/` | Infra runs on staging |
-| Publish a release `v*` (maintainer only) | Deploy to production |
-| Run Infra manually for production (maintainer only) | Updates production resources |
+| Open or update a PR | CI runs. Nothing is published or deployed |
+| Merge a PR that changes `api/` or `meshcentral/` | Images are published to ghcr.io. Azure is unchanged until you run `deploy.ps1` |
+| Merge a PR that changes `infra/` | Nothing automatic. Run `deploy.ps1 -InfraOnly` |
 
-## GitHub variables
+## Making deploys automatic later
 
-Set by `setup-azure.ps1`. None of these are secrets.
-
-| Level | Variable |
-|---|---|
-| Repository | `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` |
-| `staging` and `production` environments | `AZURE_CLIENT_ID`, `AZURE_RESOURCE_GROUP` |
+To deploy automatically on every merge, GitHub needs its own Azure identity with a role on the resource group. Granting a role needs an Owner (or Role Based Access Control Administrator) on the subscription. Once that's available, add a workflow step that signs in with OIDC and runs the same commands as `deploy.ps1`.
 
 ## Known limits before a pilot
 
-- **MeshCentral on Azure Files.** MeshCentral's built-in database (NeDB) works on Azure Files, but file locking over SMB can be fragile. Before the pilot, move MeshCentral to MongoDB (Azure Cosmos DB for MongoDB, vCore) using `"mongoDb"` in the config.
+- **MeshCentral on Azure Files.** MeshCentral's built-in database (NeDB) works on Azure Files, but file locking over SMB can be fragile. Before the pilot, move it to MongoDB (Azure Cosmos DB for MongoDB vCore) using `"mongoDb"` in the config.
 - **Hostname.** Agents are built with the hostname they connect to. The default `*.azurecontainerapps.io` name changes if the Container Apps environment is ever recreated, which would cut every agent off. Add a custom domain, such as `shepherd.oncloudswift.com`, **before** installing agents on real laptops.
-- **Config changes.** The MeshCentral config is written once onto the volume. To change it in an existing environment, edit `config.json` in the `mesh-data` file share and restart the app.
+- **Config changes.** The MeshCentral config is written once onto the volume. To change it later, edit `config.json` in the `mesh-data` file share and restart the app.

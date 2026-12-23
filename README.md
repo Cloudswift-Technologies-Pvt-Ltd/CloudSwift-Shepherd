@@ -22,9 +22,9 @@ IT dashboard (browser)
 |---|---|
 | [api/](api/) | Shepherd API: FastAPI, Python 3.12, managed with uv |
 | [meshcentral/](meshcentral/) | The device-management server and agent, MeshCentral 1.3.3 in a container |
-| [infra/](infra/) | Azure resources as Bicep: Container Apps, registry, storage, logs |
-| [.github/workflows/](.github/workflows/) | CI on every PR; deploys to Azure |
-| [scripts/](scripts/) | One-time GitHub and Azure setup |
+| [infra/](infra/) | Azure resources as Bicep: Container Apps, storage, logs |
+| [.github/workflows/](.github/workflows/) | CI on every PR; publishes images from `main` |
+| [scripts/](scripts/) | GitHub setup and the Azure deploy script |
 | [docs/](docs/) | Architecture, Azure, decisions, and [team roles and tasks](docs/roles.md) |
 
 ## Run it locally
@@ -49,11 +49,10 @@ uv run pytest
 
 ## Environments
 
-| Environment | Deploys when | Approval |
-|---|---|---|
-| Local | `docker compose up` | none |
-| Staging | a PR is merged to `main` | none |
-| Production | a GitHub release (tag `v*`) is published | only the maintainer can publish releases |
+| Environment | Gets new code when |
+|---|---|
+| Local | you run `docker compose up --build` |
+| Azure | a PR is merged to `main` (images are published), then the maintainer runs `scripts/deploy.ps1` |
 
 Details in [docs/azure.md](docs/azure.md).
 

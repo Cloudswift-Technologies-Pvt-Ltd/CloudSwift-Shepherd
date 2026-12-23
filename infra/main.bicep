@@ -1,23 +1,24 @@
-// CloudSwift Shepherd: everything one environment (staging or production) needs.
-// Deploy into an existing resource group:
-//   az deployment group create -g <rg> -f infra/main.bicep -p infra/env/staging.bicepparam
+// CloudSwift Shepherd: all Azure resources, one environment deployed from main.
+// Needs only Contributor on the resource group: no role assignments anywhere.
+// Images come from GitHub's container registry (public), so no credentials are needed.
+// Deploy with: .\scripts\deploy.ps1
 
 targetScope = 'resourceGroup'
 
 @description('Environment name, used in resource names.')
 @allowed(['staging', 'production'])
-param environmentName string
+param environmentName string = 'production'
 
 @description('Azure region. Defaults to the resource group region.')
 param location string = resourceGroup().location
 
-@description('Full image reference for the API. Empty on the very first deploy, before CI has pushed an image.')
+@description('Full image reference for the API, e.g. ghcr.io/<org>/shepherd-api:<tag>. Empty deploys a placeholder.')
 param apiImage string = ''
 
-@description('Full image reference for MeshCentral. Empty on the very first deploy.')
+@description('Full image reference for MeshCentral. Empty deploys a placeholder.')
 param meshImage string = ''
 
-@description('Minimum API replicas. 0 lets staging scale to zero when idle.')
+@description('Minimum API replicas. 0 lets the API scale to zero when idle, which costs less.')
 param apiMinReplicas int = 0
 
 var placeholderImage = 'mcr.microsoft.com/k8se/quickstart:latest'
@@ -38,35 +39,6 @@ resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   properties: {
     sku: { name: 'PerGB2018' }
     retentionInDays: 30
-  }
-}
-
-resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
-  name: 'crshepherd${shortEnv}${suffix}'
-  location: location
-  tags: tags
-  sku: { name: 'Basic' }
-  properties: {
-    adminUserEnabled: false
-  }
-}
-
-// The apps pull images with this identity, so no registry passwords exist anywhere.
-resource pullIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-  name: 'id-shepherd-${shortEnv}'
-  location: location
-  tags: tags
-}
-
-var acrPullRoleId = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7f951dda-4ed3-4680-a7ca-43fe172d538d')
-
-resource acrPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(registry.id, pullIdentity.id, acrPullRoleId)
-  scope: registry
-  properties: {
-    roleDefinitionId: acrPullRoleId
-    principalId: pullIdentity.properties.principalId
-    principalType: 'ServicePrincipal'
   }
 }
 
@@ -148,11 +120,6 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
   name: apiAppName
   location: location
   tags: tags
-  identity: {
-    type: 'UserAssigned'
-    userAssignedIdentities: { '${pullIdentity.id}': {} }
-  }
-  dependsOn: [acrPull]
   properties: {
     managedEnvironmentId: appEnv.id
     configuration: {
@@ -163,12 +130,6 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
         transport: 'auto'
         allowInsecure: false
       }
-      registries: [
-        {
-          server: registry.properties.loginServer
-          identity: pullIdentity.id
-        }
-      ]
     }
     template: {
       containers: [
@@ -201,11 +162,6 @@ resource mesh 'Microsoft.App/containerApps@2024-03-01' = {
   name: meshAppName
   location: location
   tags: tags
-  identity: {
-    type: 'UserAssigned'
-    userAssignedIdentities: { '${pullIdentity.id}': {} }
-  }
-  dependsOn: [acrPull]
   properties: {
     managedEnvironmentId: appEnv.id
     configuration: {
@@ -216,12 +172,6 @@ resource mesh 'Microsoft.App/containerApps@2024-03-01' = {
         transport: 'http' // agents and the live screen use WebSockets
         allowInsecure: false
       }
-      registries: [
-        {
-          server: registry.properties.loginServer
-          identity: pullIdentity.id
-        }
-      ]
     }
     template: {
       containers: [
@@ -252,8 +202,6 @@ resource mesh 'Microsoft.App/containerApps@2024-03-01' = {
   }
 }
 
-output registryName string = registry.name
-output registryLoginServer string = registry.properties.loginServer
 output apiAppName string = api.name
 output meshAppName string = mesh.name
 output apiUrl string = 'https://${api.properties.configuration.ingress.fqdn}'

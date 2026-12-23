@@ -13,7 +13,7 @@ Read before working: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md),
 - Self-healing runs only actions on an approved list, and records each one with its before and after state.
 - A remote wipe needs approval from two different authorised people.
 - Location or network lookups for lost devices happen only where company policy and local law allow, and are logged.
-- No secrets in the repo. Settings come from environment variables (prefix `SHEPHERD_`); Azure credentials come from OIDC and managed identities.
+- No secrets in the repo. Settings come from environment variables (prefix `SHEPHERD_`); GitHub holds no Azure credentials.
 
 ## Code
 
@@ -24,6 +24,8 @@ Read before working: [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md),
 
 ## Deploy model
 
+- One environment, from `main`. The `Publish images` workflow pushes images to ghcr.io (public). The maintainer runs `scripts/deploy.ps1` to roll them out. GitHub never signs in to Azure.
+- No role assignments anywhere: the deployer has only Contributor. Don't add `roleAssignments`, managed-identity registry pulls or anything else that needs Owner.
 - Images are tagged with the git tree hash of their folder (`git rev-parse HEAD:api`), so unchanged services are not restarted.
 - MeshCentral runs exactly one replica and keeps state on Azure Files. Don't scale it out.
-- Infra deploys pass the currently running images back into Bicep, so an infra change never rolls an app back.
+- `deploy.ps1 -InfraOnly` passes the running images back into Bicep, so an infra change never rolls an app back.

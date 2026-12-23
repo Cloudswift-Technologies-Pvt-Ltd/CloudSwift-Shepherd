@@ -17,19 +17,19 @@ Work summaries (proposal 3) belong to CloudPulse, not this repo.
 
 | Week | Maintainer | Intern 1: Platform & Security | Intern 2: Backend & Assistant | Intern 3: Monitoring & AI |
 |---|---|---|---|---|
-| **1** | Setup scripts, first staging deploy, add interns, create issues and board | 1.1 Local stack + enrol a laptop · 1.2 Health checks | 2.1 API layout · **2.4 MeshCentral client** (top priority) | 3.1 Metrics design note · 3.2 Agent collector script |
+| **1** | First Azure deploy, add interns, create issues and board | 1.1 Local stack + enrol a laptop · 1.2 Health checks | 2.1 API layout · **2.4 MeshCentral client** (top priority) | 3.1 Metrics design note · 3.2 Agent collector script |
 | **2** | Review PRs daily · decide open questions | 1.3 MongoDB · 1.4 Custom domain · 1.5 Backups | 2.2 Database · 2.3 Admin sign-in and roles · 2.5 Audit log | 3.3 Ingest endpoint and storage · 3.4 Health charts |
-| **3** | Mid-month demo in staging | 1.6 Employee consent · 1.7 View vs control notice · 1.8 IT Admins only | 2.6 Choose LLM · 2.7 `/assistant/ask` · 2.8 Permission filter | 3.5 Rule-based alerts · 3.6 Anomaly detection |
-| **4** | Final review · release **v0.1.0** to production | 1.9 Emergency access · 1.10 Audit report | 2.9 Chat box in dashboard · 2.10 Question log | 3.8 Plain-English alerts · 3.9 Approved actions list |
+| **3** | Mid-month demo on Azure | 1.6 Employee consent · 1.7 View vs control notice · 1.8 IT Admins only | 2.6 Choose LLM · 2.7 `/assistant/ask` · 2.8 Permission filter | 3.5 Rule-based alerts · 3.6 Anomaly detection |
+| **4** | Final review · deploy and tag **v0.1.0** | 1.9 Emergency access · 1.10 Audit report | 2.9 Chat box in dashboard · 2.10 Question log | 3.8 Plain-English alerts · 3.9 Approved actions list |
 
 ### Milestones
 
 | End of | Everyone can see |
 |---|---|
-| Week 1 | Staging live on Azure; every intern runs the stack locally; MeshCentral client merged |
+| Week 1 | Shepherd live on Azure; every intern runs the stack locally; MeshCentral client merged |
 | Week 2 | Platform solid (MongoDB, domain, backups); API has a database, sign-in and audit log; a test laptop sends metrics every 5 minutes |
 | Week 3 | Remote sessions need employee consent; the assistant answers "which laptops have the firewall off?"; first alerts fire |
-| Week 4 | Demo of everything above, end to end; **v0.1.0** released to production |
+| Week 4 | Demo of everything above, end to end; **v0.1.0** deployed |
 
 ### Month 2 (Phase 3)
 
@@ -88,21 +88,21 @@ Copy this into the GitHub Project board, one issue per line.
 - Write tests for every API change. A PR without tests for new logic is sent back.
 - Follow the [hard rules](../CLAUDE.md#hard-rules). Label any PR that touches employee laptops or data `privacy review`.
 - Post a short update in the team channel every working day: what you finished, what's next, and anything blocking you.
-- You **cannot** merge, push to `main`, deploy to production or change repo settings. That is the maintainer's job.
+- You **cannot** merge, push to `main`, deploy to Azure or change repo settings. That is the maintainer's job.
 
 ---
 
 ## Maintainer
 
-**Access:** Admin on the repo, Owner on both Azure resource groups. The only person with Write access, so the only person who can merge, publish releases and deploy to production.
+**Access:** Admin on the repo, Contributor on Azure. The only person with Write access, so the only person who can merge, and the only one who deploys to Azure.
 
 **Tasks**
 
-1. Run `scripts/setup-github.ps1` and `scripts/setup-azure.ps1`, then the first Infra and Deploy runs. See [azure.md](azure.md).
+1. Run `scripts/setup-github.ps1`, then the first `scripts/deploy.ps1`. See [azure.md](azure.md).
 2. Add the three interns to the org as members, give each the **Triage** role on this repo (never Write or Admin), and fill in the table above.
 3. Create a GitHub Project board and turn every task below into an issue, assigned and labelled.
 4. Review every PR within one working day, then merge it (squash) or request changes.
-5. Publish releases (`gh release create vX.Y.Z --generate-notes`), which deploys to production.
+5. Deploy merged work to Azure with `scripts/deploy.ps1`, at least once a week before the review.
 6. Decide the open questions in [decisions.md](decisions.md) and record each answer.
 7. Hold a 30-minute review each week: demo of what's merged, and next week's issues.
 
@@ -111,17 +111,17 @@ Copy this into the GitHub Project board, one issue per line.
 ## Intern 1: Platform & Security
 
 **Owns:** `meshcentral/`, `infra/`, and remote-access safety. Labels: `area: meshcentral`, `area: infra`.
-**Access:** Triage on the repo (works from a fork), **Reader** on the staging resource group (to see logs). No production access.
+**Access:** Triage on the repo (works from a fork), **Reader** on `rg-shepherd-prod` if the maintainer can arrange it (to see logs); otherwise logs come through the maintainer.
 
 ### Phase 1: Get the platform solid
 
 | # | Task | Done when |
 |---|---|---|
 | 1.1 | Run the full stack locally with `docker compose`, enrol a test laptop, and write any missing steps into [CONTRIBUTING.md](../CONTRIBUTING.md) | A new person can follow the doc and see their laptop online |
-| 1.2 | Add a health check to the MeshCentral container and a liveness probe in Bicep | A stuck MeshCentral restarts by itself in staging |
-| 1.3 | Move MeshCentral from NeDB to MongoDB (Azure Cosmos DB for MongoDB vCore) in Bicep, with the connection string kept in Key Vault | Staging runs on MongoDB and a restart loses nothing |
+| 1.2 | Add a health check to the MeshCentral container and a liveness probe in Bicep | A stuck MeshCentral restarts by itself on Azure |
+| 1.3 | Move MeshCentral from NeDB to MongoDB (Azure Cosmos DB for MongoDB vCore) in Bicep, with the connection string kept in Key Vault | Azure runs on MongoDB and a restart loses nothing |
 | 1.4 | Add a custom domain (e.g. `shepherd.oncloudswift.com`) with a managed certificate to the MeshCentral app | Agents connect on the custom domain |
-| 1.5 | Turn on nightly MeshCentral backups to Azure Storage, and write a restore guide | A restore has been tested once in staging |
+| 1.5 | Turn on nightly MeshCentral backups to Azure Storage, and write a restore guide | A restore has been tested once on Azure |
 
 ### Phase 2: Safer remote access (proposal 5)
 
@@ -146,14 +146,14 @@ Copy this into the GitHub Project board, one issue per line.
 ## Intern 2: Backend & IT Assistant
 
 **Owns:** `api/`: structure, the MeshCentral client, the assistant and lost devices. Label: `area: api`.
-**Access:** Triage on the repo (works from a fork). No Azure access needed: debug in staging through the maintainer or Intern 1.
+**Access:** Triage on the repo (works from a fork). No Azure access needed: debug on Azure through the maintainer.
 
 ### Phase 1: API foundations
 
 | # | Task | Done when |
 |---|---|---|
 | 2.1 | Lay out the API: routers, services, settings and error handling, with a short guide in `api/README.md` | Interns 1 and 3 can add endpoints following the same pattern |
-| 2.2 | Add a database (PostgreSQL, using SQLAlchemy and Alembic migrations) to Bicep and docker-compose | `alembic upgrade head` works locally and in staging |
+| 2.2 | Add a database (PostgreSQL, using SQLAlchemy and Alembic migrations) to Bicep and docker-compose | `alembic upgrade head` works locally and on Azure |
 | 2.3 | Admin sign-in for the API (Entra ID single sign-on), with roles **viewer**, **IT admin** and **approver** | Each endpoint checks the caller's role, with tests |
 | 2.4 | **MeshCentral client:** a Python module that signs in with a service account and lists devices, reads device details and events, and runs commands | Unit tests run against recorded responses; Intern 3 uses it too |
 | 2.5 | Audit log in the API: every action through the API records who, what, which device and when | No endpoint changes anything without writing an audit row |
@@ -165,7 +165,7 @@ Copy this into the GitHub Project board, one issue per line.
 | 2.6 | Choose and document the LLM (Azure OpenAI or Claude), and keep its keys in Key Vault | Recorded in [decisions.md](decisions.md) |
 | 2.7 | `/assistant/ask` endpoint: the LLM turns a question into calls to safe **read-only** tools (search devices, filter by status, read history) | "Which laptops have had the firewall off for more than 3 days?" returns the right devices |
 | 2.8 | Permission filter: answers include only devices the asking admin can see | A test proves a team-limited admin never sees other teams' devices |
-| 2.9 | Chat box in the dashboard; each device in an answer links to its page | Usable by the maintainer in staging |
+| 2.9 | Chat box in the dashboard; each device in an answer links to its page | Usable by the maintainer on Azure |
 | 2.10 | Log each question and answer (no employee personal data sent to the LLM beyond what's needed) | Reviewed by the maintainer with the `privacy review` label |
 
 ### Phase 3: Lost device response (proposal 6): month 2
@@ -191,7 +191,7 @@ Copy this into the GitHub Project board, one issue per line.
 | 3.1 | Write a design note on which metrics to collect (CPU, RAM, disk, temperature, app crashes, top processes), how often, and how big that gets | Approved by the maintainer |
 | 3.2 | Agent-side collector: a PowerShell script run through MeshCentral on a schedule that sends metrics to the API | A test laptop reports every 5 minutes |
 | 3.3 | `/metrics` ingest endpoint and storage (PostgreSQL with TimescaleDB, or Azure Data Explorer), with retention of old data | 30 days of data from a test laptop are queryable |
-| 3.4 | Device health page: charts for CPU, RAM and disk over the last 7 days | Visible in staging |
+| 3.4 | Device health page: charts for CPU, RAM and disk over the last 7 days | Visible on Azure |
 
 ### Phase 2: Predict and detect (proposals 2.1, 2.2)
 

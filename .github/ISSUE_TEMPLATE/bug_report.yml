@@ -24,8 +24,7 @@ body:
       label: Where
       options:
         - Local (docker compose)
-        - Staging
-        - Production
+        - Azure
     validations:
       required: true
   - type: dropdown

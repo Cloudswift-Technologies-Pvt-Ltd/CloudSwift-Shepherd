@@ -6,7 +6,8 @@
 |---|---|---|
 | 2026-12-23 | Build on MeshCentral rather than writing our own agent | The prototype already works on it, and it's Apache-2.0 |
 | 2026-12-23 | API in FastAPI with uv | Same stack as CloudPulse, so people can move between the two |
-| 2026-12-23 | Azure Container Apps, Bicep, GitHub Actions with OIDC | No servers to patch and no stored cloud passwords |
+| 2026-12-23 | Azure Container Apps and Bicep; images on ghcr.io; the maintainer deploys with `deploy.ps1` | No servers to patch, and only Contributor is needed: no role assignments, no Azure credentials in GitHub |
+| 2026-12-23 | One environment, deployed from `main` | Enough for the first month; add staging when real laptops are enrolled |
 | 2026-12-23 | Only maintainers merge to `main`; squash merges | One reviewer of record per change; a clean history |
 | 2026-12-23 | Work summaries (proposal 3) stay in CloudPulse | Keeps device management and people analytics apart |
 
