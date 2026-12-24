@@ -102,3 +102,22 @@ Dependabot opens weekly PRs for Python packages, Docker base images and GitHub A
 ## Need help?
 
 Ask in the team channel, or open a draft PR early and ask in it.
+
+## Enrol a test laptop (local, Windows)
+
+1. Install Docker Desktop and Git. Start Docker Desktop.
+2. In the project folder, run `docker compose up --build` and leave it running.
+3. In a second terminal in the same folder, run:
+
+   ```powershell
+   docker compose exec meshcentral sed -i 's/localhost/127.0.0.1/' /opt/meshcentral/meshcentral-data/config.json
+   docker compose exec meshcentral sed -i '/tlsOffload/d' /opt/meshcentral/meshcentral-data/config.json
+   docker compose restart meshcentral
+   ```
+
+   This is needed because `localhost` starts MeshCentral in LAN mode, and the agent needs HTTPS.
+4. Open `https://127.0.0.1:8080` and accept the certificate warning (local only).
+5. Create an account (the first one becomes admin) and set up two-factor sign-in. Save the backup codes privately.
+6. Create a device group, choose **Add Agent** and download **Windows x86-64**.
+7. In Edge, choose **Keep** and **Keep anyway**. Run the file as administrator and click **Install**. Only do this for the agent from your own local server, on a test laptop.
+8. Refresh **My Devices**. The laptop should be listed and online.
