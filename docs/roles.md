@@ -4,23 +4,29 @@ Four roles: one maintainer and three interns. Each intern owns one area from sta
 
 | Role | Person | GitHub | Owns |
 |---|---|---|---|
-| Maintainer | _(you)_ | `@0xnithinmys` | The repo, reviews, merges, releases, Azure access |
-| Intern 1: Platform & Security | _name_ | `@handle` | MeshCentral, Azure, remote-access safety, zero-trust (proposals 4, 5) |
-| Intern 2: Backend & IT Assistant | _name_ | `@handle` | Shepherd API, MeshCentral client, chat assistant, lost devices (proposals 1, 6) |
-| Intern 3: Monitoring & AI | _name_ | `@handle` | Device metrics, predictions, anomaly detection, self-healing (proposal 2) |
+| Maintainer | Nithin | `@0xnithinmys` | The repo, reviews, merges, releases, Azure access |
+| Intern 1: Platform & Security | Monisha | `@monisha011` | MeshCentral, Azure, remote-access safety, zero-trust (proposals 4, 5) |
+| Intern 2: Backend & IT Assistant | Anirudh | `@AnirudhsGopal18` | Shepherd API, MeshCentral client, chat assistant, lost devices (proposals 1, 6) |
+| Intern 3: Monitoring & AI | Varshitha | `@varshithar306` | Device metrics, predictions, anomaly detection, self-healing (proposal 2) |
 
 Work summaries (proposal 3) belong to CloudPulse, not this repo.
 
+## Where the tasks live
+
+Every task is a work item in the **CloudSwift Shepherd** project (ID prefix `SHEP`) in the CloudSwift workspace on [Plane](https://app.plane.so/cloudswift/). Each one has the full brief: why, what to build, steps, acceptance criteria, dependencies and how to deliver it. Each week is a Plane cycle, and month 2 work waits in the backlog with the `month 2` label. Ask the maintainer for an invite if you can't see it.
+
+Put the task ID (for example `SHEP-28`) in your PR description.
+
 ## One-month plan
 
-**Start date:** _fill in (Monday of week 1)_. Month 1 covers **Phase 1 and Phase 2** for every intern. Phase 3 is month 2, or a stretch goal for anyone who finishes early.
+**Start date:** Monday 28 December 2026. Month 1 covers **Phase 1 and Phase 2** for every intern. Phase 3 is month 2, or a stretch goal for anyone who finishes early.
 
-| Week | Maintainer | Intern 1: Platform & Security | Intern 2: Backend & Assistant | Intern 3: Monitoring & AI |
-|---|---|---|---|---|
-| **1** | First Azure deploy, add interns, create issues and board | 1.1 Local stack + enrol a laptop · 1.2 Health checks · **1.14 Prototype features check on Azure** | 2.1 API layout · **2.4 MeshCentral client** (top priority) | 3.1 Metrics design note · 3.2 Agent collector script |
-| **2** | Review PRs daily · decide open questions | 1.3 MongoDB · 1.4 Custom domain · 1.5 Backups | 2.2 Database · 2.3 Admin sign-in and roles · 2.5 Audit log | 3.3 Ingest endpoint and storage · 3.4 Health charts |
-| **3** | Mid-month demo on Azure | 1.6 Employee consent · 1.7 View vs control notice · 1.8 IT Admins only | 2.6 Choose LLM · 2.7 `/assistant/ask` · 2.8 Permission filter | 3.5 Rule-based alerts · 3.6 Anomaly detection |
-| **4** | Final review · deploy and tag **v0.1.0** | 1.9 Emergency access · 1.10 Audit report · 1.15 Website blocking | 2.9 Chat box in dashboard · 2.10 Question log | 3.8 Plain-English alerts · 3.9 Approved actions list |
+| Week | Dates | Maintainer | Intern 1: Platform & Security | Intern 2: Backend & Assistant | Intern 3: Monitoring & AI |
+|---|---|---|---|---|---|
+| **1** | 28 Dec – 3 Jan | First Azure deploy, add interns, kick-off | 1.1 Local stack + enrol a laptop · 1.2 Health checks · **1.14 Prototype features check on Azure** | 2.1 API layout · **2.4 MeshCentral client** (top priority) | 3.1 Metrics design note · 3.2 Agent collector script |
+| **2** | 4 – 10 Jan | Review PRs daily · decide open questions | 1.3 MongoDB · 1.4 Custom domain · 1.5 Backups | 2.2 Database · 2.3 Admin sign-in and roles · 2.5 Audit log | 3.3 Ingest endpoint and storage · 3.4 Health charts |
+| **3** | 11 – 17 Jan | Mid-month demo on Azure | 1.6 Employee consent · 1.7 View vs control notice · 1.8 IT Admins only | 2.6 Choose LLM · 2.7 `/assistant/ask` · 2.8 Permission filter | 3.5 Rule-based alerts · 3.6 Anomaly detection |
+| **4** | 18 – 24 Jan | Final review · deploy and tag **v0.1.0** | 1.9 Emergency access · 1.10 Audit report · 1.15 Website blocking | 2.9 Chat box in dashboard · 2.10 Question log · Integration: assistant uses alerts (with Intern 3) | 3.8 Plain-English alerts · 3.9 Approved actions list |
 
 ### Milestones
 
@@ -39,7 +45,7 @@ Work summaries (proposal 3) belong to CloudPulse, not this repo.
 
 ### Task checklist
 
-Copy this into the GitHub Project board, one issue per line.
+The same tasks are in Plane, one work item each, already assigned.
 
 **Intern 1**
 
@@ -69,6 +75,7 @@ Copy this into the GitHub Project board, one issue per line.
 - [ ] 2.8 Assistant permission filter
 - [ ] 2.9 Chat box in dashboard
 - [ ] 2.10 Assistant question log
+- [ ] Integration: assistant answers "which laptops are likely to have problems?" (with Intern 3, after 2.7 and 3.5)
 - _Month 2:_ 2.11 Report lost + lock, 2.12 Sign out saved sessions, 2.13 Two-approver remote wipe, 2.14 Last-known network details
 
 **Intern 3**
@@ -85,7 +92,7 @@ Copy this into the GitHub Project board, one issue per line.
 
 ## What everyone does
 
-- Pick up only issues assigned to you. Move them through **To do → In progress → In review → Done** on the project board.
+- Pick up only issues assigned to you. Move them through **Todo → In Progress → In Review → Done** in Plane. The maintainer moves a task to Done when its PR is merged.
 - One branch and one PR per task. Open a draft PR early, then mark it ready when CI is green.
 - Write tests for every API change. A PR without tests for new logic is sent back.
 - Follow the [hard rules](../CLAUDE.md#hard-rules). Label any PR that touches employee laptops or data `privacy review`.
@@ -102,7 +109,7 @@ Copy this into the GitHub Project board, one issue per line.
 
 1. Run `scripts/setup-github.ps1`, then the first `scripts/deploy.ps1`. See [azure.md](azure.md).
 2. Add the three interns to the org as members, give each the **Triage** role on this repo (never Write or Admin), and fill in the table above.
-3. Create a GitHub Project board and turn every task below into an issue, assigned and labelled.
+3. Keep the Plane project up to date: every task below is a work item there, assigned and labelled.
 4. Review every PR within one working day, then merge it (squash) or request changes.
 5. Deploy merged work to Azure with `scripts/deploy.ps1`, at least once a week before the review.
 6. Decide the open questions in [decisions.md](decisions.md) and record each answer.
