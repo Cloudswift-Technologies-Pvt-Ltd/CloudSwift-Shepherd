@@ -1,7 +1,7 @@
 [project]
 name = "shepherd-api"
 version = "0.1.0"
-description = "CloudSwift Shepherd API: the services behind the dashboard's new features"
+description = "CloudSwift Shepherd API: employees, shifts, activity and reports"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

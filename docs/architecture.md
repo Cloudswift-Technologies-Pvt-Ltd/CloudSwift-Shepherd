@@ -1,28 +1,37 @@
 # Architecture
 
-## Parts
-
-| Part | Tech | Owns |
-|---|---|---|
-| Agent | MeshCentral agent (Windows service) | Connection from each laptop; screen, terminal, files, inventory, health |
-| MeshCentral | Node.js, container | Device list, groups, users, remote sessions, event log, the IT dashboard |
-| Shepherd API | FastAPI, container | New features. It talks to MeshCentral and never to laptops directly |
-
-The prototype proved the MeshCentral part. Shepherd's own value is in the API.
-
-## Where each proposal goes
-
-| # | Proposal | Mostly in | Notes |
+| Part | Tech | Job | State |
 |---|---|---|---|
-| 1 | Conversational IT assistant | API | Answers from MeshCentral device data, filtered to what the asking admin can see |
-| 2.1 | Predictive health | API + agent data | Needs CPU, RAM, disk and crash history over time. MeshCentral doesn't keep this today |
-| 2.2 | Anomaly detection | API | Builds a normal baseline for each device and alerts on departures from it |
-| 2.3 | Self-healing | API → MeshCentral | Runs only approved scripts through MeshCentral's run-command and logs each one |
-| 3 | Work summaries | **CloudPulse** | Not in this repo |
-| 4 | Zero-trust access | API + identity provider | Posture from MeshCentral; enforcement through Entra ID Conditional Access or similar |
-| 5 | Safer remote access | MeshCentral settings + API | User consent and notification are MeshCentral device-group settings; the API adds reporting |
-| 6 | Lost device | API → MeshCentral | Lock and wipe through agent commands; a wipe needs two approvals stored in the API |
+| Windows app | C#/.NET tray app | Start and end shifts, measure activity, send it to the API | Not started |
+| API | FastAPI, Python 3.12 | Rules, storage, calculations and access control | Health check only |
+| Database | PostgreSQL | Everything that is stored | Not started |
+| Dashboard | Next.js | Pages for admins, managers and employees | Not started |
 
-## Talking to MeshCentral
+## How activity travels
 
-MeshCentral has a WebSocket control API (`/control.ashx`) and a login-token mechanism (`allowLoginToken` is on in the config). The API should use a dedicated MeshCentral service account with only the rights it needs, never a person's account.
+```mermaid
+sequenceDiagram
+    participant E as Employee
+    participant W as Windows app
+    participant A as API
+    participant D as Dashboard
+
+    E->>W: Start shift
+    W->>A: shift_start
+    loop About every minute
+        W->>A: Activity (active, idle or locked, and app)
+        A->>A: Refuse anything outside the shift
+    end
+    D->>A: Who is working now?
+    E->>W: End shift, or the shift time ends
+    W->>A: shift_end
+    D->>A: Daily report
+```
+
+## Rules for the design
+
+- **The API decides.** The app checks shift and consent, and the API checks again, so an old or changed app can't store personal time.
+- **The API does the calculations.** The app and dashboard show its numbers, so they always match.
+- **A tray app, not a Windows service.** Services can't see the user's desktop.
+- **Offline is normal.** The app keeps activity encrypted and sends it later. Every item has its own ID, so sending twice is safe.
+- **Times are stored in UTC** and shown in the employee's time zone. An overnight shift belongs to the day it started.

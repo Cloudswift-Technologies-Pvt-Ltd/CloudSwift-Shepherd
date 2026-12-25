@@ -51,7 +51,7 @@ try {
   Invoke-GhJson PUT "repos/$Repo/branches/main/protection" @{
     required_status_checks = @{
       strict   = $true
-      contexts = @("API (lint + test)", "Docker build (api)", "Docker build (meshcentral)", "Bicep build")
+      contexts = @("API (lint + test)", "Docker build (api)", "Bicep build")
     }
     enforce_admins = $false
     required_pull_request_reviews = @{
@@ -92,7 +92,8 @@ try {
 Write-Host "Labels"
 $labels = @{
   "area: api"         = "1d76db"
-  "area: meshcentral" = "5319e7"
+  "area: agent"       = "5319e7"
+  "area: web"         = "fbca04"
   "area: infra"       = "0e8a16"
   "privacy review"    = "d93f0b"
 }
