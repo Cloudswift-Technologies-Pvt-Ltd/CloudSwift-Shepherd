@@ -1,12 +1,15 @@
 from fastapi import FastAPI
 
-from app.config import get_settings
+from app.errors import register_exception_handlers
+from app.routers import health
 
-app = FastAPI(title="CloudSwift Shepherd API")
+
+def create_app() -> FastAPI:
+    """Create and configure the Shepherd FastAPI application."""
+    application = FastAPI(title="CloudSwift Shepherd API")
+    register_exception_handlers(application)
+    application.include_router(health.router)
+    return application
 
 
-@app.get("/healthz")
-def healthz() -> dict[str, str]:
-    """Liveness check used by Azure Container Apps and the deploy pipeline."""
-    settings = get_settings()
-    return {"status": "ok", "environment": settings.environment, "version": settings.version}
+app = create_app()
