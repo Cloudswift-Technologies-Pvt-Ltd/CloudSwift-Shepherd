@@ -1,0 +1,19 @@
+{
+  "name": "shepherd-agent",
+  "productName": "Shepherd",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/app/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && electron .",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "check": "tsc --noEmit -p tsconfig.check.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "electron": "^45.8.2",
+    "typescript": "^5.9.3"
+  }
+}

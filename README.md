@@ -27,7 +27,7 @@ flowchart TB
     employee(["Employee"])
     manager(["Admin or manager"])
 
-    subgraph agent["Windows app (C#/.NET, on the employee's laptop)"]
+    subgraph agent["Windows app (Electron, TypeScript, on the employee's laptop)"]
         direction TB
         signin["<b>Sign-in and consent</b><br/>login, sign out<br/>what is recorded, agreement"]
         shift["<b>Shift and breaks</b><br/>start and end shift, reminder<br/>breaks with a reason"]
@@ -99,7 +99,7 @@ This is the full plan. Today only starter versions of the app, API and dashboard
 
 | Folder | What it is |
 |---|---|
-| [agent/](agent/) | Windows app: C#, .NET 10 |
+| [agent/](agent/) | Windows app: Electron, TypeScript |
 | [api/](api/) | Shepherd API: FastAPI, Python 3.12, managed with uv |
 | [web/](web/) | Dashboard: Next.js |
 | [infra/](infra/) | Azure resources as Bicep |

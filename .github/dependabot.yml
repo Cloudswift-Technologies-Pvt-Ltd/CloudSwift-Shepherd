@@ -33,7 +33,7 @@ updates:
       dashboard:
         patterns: ["*"]
 
-  - package-ecosystem: nuget
+  - package-ecosystem: npm
     directory: /agent
     target-branch: dev
     schedule:

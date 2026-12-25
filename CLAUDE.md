@@ -17,8 +17,10 @@ Read before working: [docs/product.md](docs/product.md), [docs/structure.md](doc
 
 ## Code
 
+The team knows only TypeScript, JavaScript and Python. Don't add other languages.
+
 - `api/`: FastAPI on Python 3.12 with uv. From `api/`: `uv run ruff check .`, `uv run ruff format .`, `uv run pytest`.
-- `agent/`: C#/.NET 10 Windows app. From `agent/`: `dotnet build Shepherd.slnx`, `dotnet test Shepherd.slnx`. Rules go in `Shepherd.Core`, Windows calls in `Shepherd.App`. It must run in the user's session, because a Windows service can't see the desktop.
+- `agent/`: Windows app in TypeScript with Electron. From `agent/`: `npm run check`, `npm test`, `npm run build`. Rules go in `src/core/` with no Electron imports, everything else in `src/app/`. It must run in the user's session, because a Windows service can't see the desktop.
 - `web/`: Next.js dashboard. From `web/`: `npm run build`. Call the API only through `lib/`, from the server. Keep `prefetch={false}` on links, because views of someone's data are logged.
 - `infra/main.bicep`: check with `az bicep build -f infra/main.bicep`.
 - Change [docs/activity-contract.md](docs/activity-contract.md) and `docs/samples/activity.json` first when the app and the API need a new field. Tests on both sides read the sample.

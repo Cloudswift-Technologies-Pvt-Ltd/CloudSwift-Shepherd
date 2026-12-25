@@ -5,7 +5,7 @@
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-25 | Shepherd becomes a shift and work activity tool. The laptop-management plan and MeshCentral are dropped | Managers need to see shifts and work, not laptop health |
-| 2026-12-25 | Windows app in C#/.NET, API in FastAPI, dashboard in Next.js | Direct access to Windows features, and the API base already exists |
+| 2026-12-25 | Windows app in Electron with TypeScript, API in FastAPI, dashboard in Next.js | The team knows TypeScript, JavaScript and Python. Electron can already read idle, lock and sleep. The app is bigger than a C# one would be |
 | 2026-12-25 | Employees press Start shift, and monitoring stops at shift end | Clear to everyone, and nothing personal is recorded |
 | 2026-12-25 | App names in the first release. Websites and tab titles after the pilot | They need a browser extension and carry the most privacy risk |
 | 2026-12-25 | No Jira or GitHub connection | The employees don't use them |

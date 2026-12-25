@@ -59,11 +59,12 @@ npm run dev                               # http://localhost:3000
 
 It shows "API: ok" when the API is running too.
 
-**Windows app:** needs the [.NET 10 SDK](https://dotnet.microsoft.com/download)
+**Windows app:** needs [Node.js](https://nodejs.org/) 24
 
 ```powershell
 cd agent
-dotnet run --project Shepherd.App         # look for the icon near the clock
+npm install
+npm start                                 # look for the icon near the clock
 ```
 
 ## Every task
@@ -89,7 +90,7 @@ gh pr create --repo Cloudswift-Technologies-Pvt-Ltd/CloudSwift-Shepherd --base d
 |---|---|
 | `api/` | `uv run ruff check .`, `uv run ruff format .`, `uv run pytest` |
 | `web/` | `npm run build` |
-| `agent/` | `dotnet build Shepherd.slnx`, `dotnet test Shepherd.slnx` |
+| `agent/` | `npm run check`, `npm test`, `npm run build` |
 | `infra/` | `az bicep build -f infra/main.bicep` |
 
 If `dev` moves while your pull request is open: `git fetch upstream`, `git rebase upstream/dev`, then `git push --force-with-lease`.

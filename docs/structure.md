@@ -2,19 +2,20 @@
 
 ```text
 CloudSwift-Shepherd/
-├── agent/                      Windows app (C#/.NET 10): Monisha
-│   ├── Shepherd.App/           Windows, tray icon and anything that calls Windows
-│   │   ├── SignIn/             Login, monitoring notice, consent
-│   │   ├── Shifts/             Start and end shift, breaks, reminder
-│   │   ├── Tracking/           Reads idle time, lock state and the app in use
-│   │   ├── Today/              Today panel
-│   │   └── Updates/            Signed updates
-│   ├── Shepherd.Core/          Rules with no Windows calls, so they can be tested
-│   │   ├── Contract.cs         What is sent to the API
-│   │   ├── Shifts/             When recording is allowed
-│   │   ├── Tracking/           Turns readings into spans of time
-│   │   └── Storage/            Encrypted offline storage and sync
-│   └── Shepherd.Core.Tests/
+├── agent/                      Windows app (Electron, TypeScript): Monisha
+│   ├── src/app/                Tray icon, windows and anything that uses Electron
+│   │   ├── sign-in/            Login, monitoring notice, consent
+│   │   ├── shifts/             Start and end shift, breaks, reminder
+│   │   ├── tracking/           Reads idle time, lock state and the app in use
+│   │   ├── today/              Today panel
+│   │   └── updates/            Signed updates
+│   ├── src/core/               Rules with no Electron, so they can be tested
+│   │   ├── contract.ts         What is sent to the API
+│   │   ├── shifts/             When recording is allowed
+│   │   ├── tracking/           Turns readings into spans of time
+│   │   └── storage/            Encrypted offline storage and sync
+│   ├── assets/                 Icons
+│   └── tests/
 ├── api/                        API (FastAPI, Python 3.12): Anirudh
 │   ├── app/
 │   │   ├── core/               Shared parts: errors, logging, security, database
@@ -40,9 +41,9 @@ CloudSwift-Shepherd/
 |---|---|
 | An API endpoint | `api/app/routers/`, then register it in `api/app/main.py` |
 | A calculation or rule | `api/app/services/`, with a test. Never in the dashboard |
-| A new field between the app and API | [activity-contract.md](activity-contract.md) and `samples/activity.json` first, then `Contract.cs` and `api/app/models/activity.py` |
-| Something that calls Windows | `agent/Shepherd.App/` |
-| Windows app logic | `agent/Shepherd.Core/`, with a test |
+| A new field between the app and API | [activity-contract.md](activity-contract.md) and `samples/activity.json` first, then `agent/src/core/contract.ts` and `api/app/models/activity.py` |
+| Something that uses Electron or Windows | `agent/src/app/` |
+| Windows app logic | `agent/src/core/`, with a test |
 | A dashboard page | `web/app/<page>/page.tsx`, and a link in `web/components/nav.tsx` |
 | A call from the dashboard to the API | `web/lib/` |
 
