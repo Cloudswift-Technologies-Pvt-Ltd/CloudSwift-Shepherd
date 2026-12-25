@@ -1,7 +1,13 @@
 # Windows app
 
-Not started. Owner: Monisha.
+Owner: Monisha. Today it only shows a tray icon that says "Not monitoring". It records nothing.
 
-A C#/.NET tray app that starts and ends shifts, measures activity and sends it to the API. What it sends is in the [activity contract](../docs/activity-contract.md), and what it must never do is in the [hard rules](../CLAUDE.md#hard-rules).
+```powershell
+dotnet run --project Shepherd.App
+dotnet test Shepherd.slnx
+```
 
-To start, add the app, a test project and a CI job called `Agent build`. Keep time calculations separate from Windows calls, so they can be tested.
+- `Shepherd.App/` holds the windows and anything that calls Windows itself.
+- `Shepherd.Core/` holds the rules and calculations, with no Windows calls, so they can be tested.
+
+What it sends is in the [activity contract](../docs/activity-contract.md). What it must never do is in the [hard rules](../CLAUDE.md#hard-rules).

@@ -51,7 +51,7 @@ try {
   Invoke-GhJson PUT "repos/$Repo/branches/main/protection" @{
     required_status_checks = @{
       strict   = $true
-      contexts = @("API (lint + test)", "Docker build (api)", "Bicep build")
+      contexts = @("API (lint + test)", "Docker build (api)", "Agent build", "Dashboard build", "Bicep build")
     }
     enforce_admins = $false
     required_pull_request_reviews = @{

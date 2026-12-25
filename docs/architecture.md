@@ -2,10 +2,10 @@
 
 | Part | Tech | Job | State |
 |---|---|---|---|
-| Windows app | C#/.NET tray app | Start and end shifts, measure activity, send it to the API | Not started |
-| API | FastAPI, Python 3.12 | Rules, storage, calculations and access control | Health check only |
+| Windows app | C#/.NET tray app | Start and end shifts, measure activity, send it to the API | Starter: tray icon only |
+| API | FastAPI, Python 3.12 | Rules, storage, calculations and access control | Starter: health check and the activity format |
 | Database | PostgreSQL | Everything that is stored | Not started |
-| Dashboard | Next.js | Pages for admins, managers and employees | Not started |
+| Dashboard | Next.js | Pages for admins, managers and employees | Starter: menu and empty pages |
 
 ## How activity travels
 

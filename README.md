@@ -10,7 +10,7 @@ It answers five questions:
 4. Which apps did they use?
 5. Were there gaps nobody has explained?
 
-**Status:** just started. The API has only a health check. The Windows app and dashboard are not built yet.
+**Status:** just started. The API, Windows app and dashboard each have a starter version that runs, but no features yet.
 
 ## How it works
 
@@ -95,16 +95,16 @@ flowchart TB
     class ext,cal,extra laterBox
 ```
 
-This is the full plan. Today only a basic API exists. Dashed boxes come after the pilot. Every feature is listed in the [product spec](docs/product.md), and there is more in [docs/architecture.md](docs/architecture.md).
+This is the full plan. Today only starter versions of the app, API and dashboard exist. Dashed boxes come after the pilot. Every feature is listed in the [product spec](docs/product.md), and there is more in [docs/architecture.md](docs/architecture.md).
 
 | Folder | What it is |
 |---|---|
-| [agent/](agent/) | Windows app (not started) |
+| [agent/](agent/) | Windows app: C#, .NET 10 |
 | [api/](api/) | Shepherd API: FastAPI, Python 3.12, managed with uv |
-| [web/](web/) | Dashboard (not started) |
+| [web/](web/) | Dashboard: Next.js |
 | [infra/](infra/) | Azure resources as Bicep |
 | [scripts/](scripts/) | GitHub setup and Azure deploy |
-| [docs/](docs/) | [Product spec](docs/product.md), [team](docs/roles.md), [activity contract](docs/activity-contract.md), [privacy](docs/privacy.md), [decisions](docs/decisions.md), [Azure](docs/azure.md) |
+| [docs/](docs/) | [Product spec](docs/product.md), [folder structure](docs/structure.md), [team](docs/roles.md), [activity contract](docs/activity-contract.md), [privacy](docs/privacy.md), [decisions](docs/decisions.md), [Azure](docs/azure.md) |
 
 ## What it never does
 
@@ -129,6 +129,17 @@ uv sync
 uv run uvicorn app.main:app --reload
 uv run pytest
 ```
+
+To run the dashboard or the Windows app, see [CONTRIBUTING.md](CONTRIBUTING.md#run-your-part).
+
+## Contributors
+
+| Person | Works on |
+|---|---|
+| [Nithin](https://github.com/0xnithinmys) | Maintainer |
+| [Monisha](https://github.com/monisha011) | Windows app and hosting |
+| [Anirudh](https://github.com/AnirudhsGopal18) | API and database |
+| [Varshitha](https://github.com/varshithar306) | Dashboard and reports |
 
 ## Branches
 
