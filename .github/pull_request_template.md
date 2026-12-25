@@ -1,6 +1,6 @@
 ## What this changes
 
-<!-- One or two sentences. Add the Plane task ID, for example SHEP-60. -->
+<!-- One or two sentences. -->
 
 ## Why
 
