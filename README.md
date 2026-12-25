@@ -8,15 +8,52 @@ Work tracking (hours and work delivered) lives in a separate product, CloudPulse
 
 ## How it fits together
 
+```mermaid
+flowchart TB
+    admin["IT admin<br/>(browser)"]
+
+    subgraph laptops["Company laptops"]
+        agent["MeshCentral agent<br/>(Windows service)"]
+    end
+
+    subgraph azure["Azure: rg-shepherd-prod (Central India)"]
+        subgraph apps["Container Apps"]
+            mesh["MeshCentral<br/>dashboard, devices, remote sessions, event log<br/>always 1 replica"]
+            api["Shepherd API (FastAPI)<br/>0 to 3 replicas"]
+        end
+        files[("Azure Files<br/>MeshCentral data and files")]
+        logs[("Log Analytics<br/>30 days")]
+    end
+
+    subgraph planned["Planned"]
+        db[("PostgreSQL")]
+        llm["LLM for the IT assistant"]
+        entra["Entra ID<br/>sign-in and device access"]
+    end
+
+    subgraph delivery["Build and deploy"]
+        repo["GitHub main"]
+        ghcr["ghcr.io images"]
+        deploy["Maintainer runs<br/>deploy.ps1"]
+    end
+
+    admin -->|HTTPS| mesh
+    agent <-->|encrypted WebSocket| mesh
+    mesh --> files
+    mesh --> logs
+    api --> logs
+
+    api -.->|device data, approved actions| mesh
+    api -.-> db
+    api -.-> llm
+    api -.-> entra
+
+    repo -->|Publish images workflow| ghcr
+    ghcr --> deploy
+    deploy -->|Bicep| apps
 ```
-IT dashboard (browser)
-        |
-        v
-  MeshCentral  <---- encrypted link ---->  Agent on each laptop
-        ^
-        |
-  Shepherd API  (new features: assistant, predictions, trust, lost devices)
-```
+
+Solid lines work today. Dashed lines are planned. The API never talks to laptops directly: everything goes through MeshCentral. More in [docs/architecture.md](docs/architecture.md).
 
 | Folder | What it is |
 |---|---|
