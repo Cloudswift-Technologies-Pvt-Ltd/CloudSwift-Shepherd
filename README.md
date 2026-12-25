@@ -10,9 +10,18 @@ It answers five questions:
 4. Which apps did they use?
 5. Were there gaps nobody has explained?
 
-**Status:** just started. The API, Windows app and dashboard each have a starter version that runs, but no features yet.
+## Where it stands
 
-## How it works
+Just started. All three parts run and connect, but the features are not built yet.
+
+| Part | Built with | Today |
+|---|---|---|
+| Windows app | TypeScript, Electron | A tray icon that says "Not monitoring". Records nothing |
+| API | Python, FastAPI | Health check, and the format for activity data |
+| Dashboard | TypeScript, Next.js | Menu and an empty page for each feature |
+| Database | PostgreSQL | Not started |
+
+## How it will work
 
 1. An admin adds an employee and sets their shift.
 2. The employee installs the Windows app, reads what is recorded and agrees.
@@ -95,13 +104,15 @@ flowchart TB
     class ext,cal,extra laterBox
 ```
 
-This is the full plan. Today only starter versions of the app, API and dashboard exist. Dashed boxes come after the pilot. Every feature is listed in the [product spec](docs/product.md), and there is more in [docs/architecture.md](docs/architecture.md).
+This is the full plan, not what exists today. Dashed boxes come after the pilot. Every feature is listed in the [product spec](docs/product.md), and there is more in [docs/architecture.md](docs/architecture.md).
+
+## Folders
 
 | Folder | What it is |
 |---|---|
-| [agent/](agent/) | Windows app: Electron, TypeScript |
-| [api/](api/) | Shepherd API: FastAPI, Python 3.12, managed with uv |
-| [web/](web/) | Dashboard: Next.js |
+| [agent/](agent/) | Windows app |
+| [api/](api/) | API |
+| [web/](web/) | Dashboard |
 | [infra/](infra/) | Azure resources as Bicep |
 | [scripts/](scripts/) | GitHub setup and Azure deploy |
 | [docs/](docs/) | [Product spec](docs/product.md), [folder structure](docs/structure.md), [team](docs/roles.md), [activity contract](docs/activity-contract.md), [privacy](docs/privacy.md), [decisions](docs/decisions.md), [Azure](docs/azure.md) |
@@ -115,22 +126,39 @@ This is the full plan. Today only starter versions of the app, API and dashboard
 
 ## Run it locally
 
-Needs Docker Desktop:
+Install [Node.js](https://nodejs.org/) 24 and [uv](https://docs.astral.sh/uv/). Open a terminal for each part, starting from the main folder.
 
-```powershell
-docker compose up --build
-```
-
-Then open http://localhost:8000/healthz. For API work, install [uv](https://docs.astral.sh/uv/):
+**1. API**
 
 ```powershell
 cd api
 uv sync
 uv run uvicorn app.main:app --reload
-uv run pytest
 ```
 
-To run the dashboard or the Windows app, see [CONTRIBUTING.md](CONTRIBUTING.md#run-your-part).
+Open http://localhost:8000/docs.
+
+**2. Dashboard**
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. It shows "API: ok" when it can reach the API.
+
+**3. Windows app**
+
+```powershell
+cd agent
+npm install
+npm start
+```
+
+Look for a grey ring near the clock. It may be behind the **^** arrow. The first start is slow, because it downloads Electron.
+
+The checks to run before each pull request are in [CONTRIBUTING.md](CONTRIBUTING.md#every-task).
 
 ## Contributors
 
