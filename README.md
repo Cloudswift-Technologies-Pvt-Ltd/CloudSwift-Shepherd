@@ -23,23 +23,79 @@ It answers five questions:
 ## Architecture
 
 ```mermaid
-flowchart LR
-    employee["Employee's laptop<br/>Windows app (C#/.NET)"]
-    manager["Admin or manager<br/>(browser)"]
+flowchart TB
+    employee(["Employee"])
+    manager(["Admin or manager"])
 
-    subgraph azure["Azure"]
-        web["Dashboard<br/>(Next.js)"]
-        api["Shepherd API<br/>(FastAPI)"]
-        db[("PostgreSQL")]
+    subgraph agent["Windows app (C#/.NET, on the employee's laptop)"]
+        direction TB
+        signin["<b>Sign-in and consent</b><br/>login, sign out<br/>what is recorded, agreement"]
+        shift["<b>Shift and breaks</b><br/>start and end shift, reminder<br/>breaks with a reason"]
+        tracker["<b>Activity tracker</b><br/>active, idle and locked time<br/>app in use, sleep and wake<br/>stops at shift end"]
+        panel["<b>Tray icon and Today panel</b><br/>monitoring on or off<br/>shift, hours, idle, connection"]
+        offline["<b>Offline storage and sync</b><br/>encrypted, sends when back online"]
+        updates["<b>Signed updates</b><br/>checked before installing"]
+        signin --> shift --> tracker --> offline
+        signin ~~~ updates
+        tracker --> panel
     end
 
-    employee -->|"shift, activity and breaks<br/>HTTPS, only during the shift"| api
-    manager -->|HTTPS| web
-    web --> api
+    subgraph web["Dashboard (Next.js)"]
+        direction TB
+        people_page["<b>Employees</b><br/>add, edit, deactivate<br/>shifts, app version, consent status"]
+        live["<b>Live team</b><br/>working, idle, on break, locked<br/>offline, late, not started"]
+        day["<b>Employee day</b><br/>timeline, apps, gaps"]
+        approvals["<b>Approvals</b><br/>break reasons, gap explanations"]
+        reports_page["<b>Reports</b><br/>daily, Monday to Friday, team<br/>PDF, Excel, CSV"]
+        mydata["<b>My data</b><br/>own records, who viewed them<br/>ask for a correction"]
+    end
+
+    subgraph api["Shepherd API (FastAPI)"]
+        direction TB
+        access["<b>Access control</b><br/>login, roles, sessions<br/>laptop keys, second factor for admins"]
+        people["<b>Employees and shifts</b><br/>employee ID, team, manager<br/>shift times, work days"]
+        intake["<b>Activity intake</b><br/>checks shift and consent<br/>removes duplicates"]
+        calc["<b>Time calculations</b><br/>active, idle, locked, break<br/>missing time, time per app"]
+        gaps["<b>Breaks and gaps</b><br/>gaps over 15 minutes<br/>explanations, approval history"]
+        reports["<b>Report data</b><br/>per employee and team"]
+        privacy["<b>Privacy</b><br/>access log, automatic deletion<br/>consent and correction records"]
+        access --> people
+        access --> intake --> calc --> gaps --> reports
+        access --> privacy
+    end
+
+    db[("<b>PostgreSQL</b><br/>encrypted, daily backups")]
+
+    subgraph later["After the pilot"]
+        direction TB
+        ext["<b>Browser extension</b><br/>website names, tab titles, time"]
+        cal["<b>Microsoft and Google</b><br/>sign-in, calendars, shift scheduling"]
+        extra["<b>Insights</b><br/>alerts, weekly emails, app categories<br/>trends, app health"]
+    end
+
+    employee --> agent
+    employee -->|own data only| web
+    manager -->|"managers: own team<br/>admins: everyone"| web
+    agent ==>|"HTTPS<br/>activity only during a started shift"| api
+    web ==>|HTTPS| api
     api --> db
+    ext -.-> api
+    cal -.-> api
+    api -.-> extra
+
+    classDef app fill:#e0f2fe,stroke:#0369a1,color:#0c2233
+    classDef apiBox fill:#dcfce7,stroke:#15803d,color:#0b2714
+    classDef webBox fill:#ede9fe,stroke:#6d28d9,color:#231046
+    classDef store fill:#fef3c7,stroke:#b45309,color:#3b2204
+    classDef laterBox fill:#f3f4f6,stroke:#6b7280,color:#1f2937,stroke-dasharray:4 4
+    class signin,shift,tracker,panel,offline,updates app
+    class access,people,intake,calc,gaps,reports,privacy apiBox
+    class people_page,live,day,approvals,reports_page,mydata webBox
+    class db store
+    class ext,cal,extra laterBox
 ```
 
-Only the API exists today. More in [docs/architecture.md](docs/architecture.md).
+This is the full plan. Today only a basic API exists. Dashed boxes come after the pilot. Every feature is listed in the [product spec](docs/product.md), and there is more in [docs/architecture.md](docs/architecture.md).
 
 | Folder | What it is |
 |---|---|
