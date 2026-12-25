@@ -1,7 +1,12 @@
 # Dashboard
 
-Not started. Owner: Varshitha.
+Owner: Varshitha. Today it has the menu and an empty page for each feature. The home page shows whether the API is reachable.
 
-A Next.js app for admins, managers and employees. The pages are described in the [product spec](../docs/product.md). All numbers come from the API: don't recalculate them here.
+```powershell
+npm install
+npm run dev
+```
 
-To start, add the app and a CI job called `Dashboard build`. Until the API is ready, use sample data that matches the [activity contract](../docs/activity-contract.md).
+It expects the API at http://localhost:8000. To change that, copy `.env.example` to `.env.local`.
+
+The pages are described in the [product spec](../docs/product.md). All numbers come from the API: don't recalculate them here.

@@ -4,7 +4,7 @@ What the Windows app sends to the API. **Draft:** Monisha, Anirudh and Varshitha
 
 ## Request
 
-`POST /v1/activity`, signed in with the laptop's own key, about once a minute.
+`POST /v1/activity`, signed in with the laptop's own key, about once a minute. The same example is in [samples/activity.json](samples/activity.json), which both sides' tests use.
 
 ```json
 {

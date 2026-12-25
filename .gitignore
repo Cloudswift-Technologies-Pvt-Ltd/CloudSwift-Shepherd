@@ -20,11 +20,11 @@ node_modules/
 
 # Next.js
 .next/
+next-env.d.ts
+*.tsbuildinfo
 
-# .NET
-bin/
-obj/
-publish/
+# Windows app
+agent/dist/
 
 # Local databases
 *.db

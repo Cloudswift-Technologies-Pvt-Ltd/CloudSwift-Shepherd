@@ -23,3 +23,21 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /web
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      dashboard:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /agent
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      agent:
+        patterns: ["*"]

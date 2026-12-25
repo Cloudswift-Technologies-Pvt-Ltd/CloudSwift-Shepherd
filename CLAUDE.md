@@ -2,7 +2,7 @@
 
 Internal tool for shifts, attendance and work activity at CloudSwift: a Windows app, an API and a dashboard. About 10 employees will use it.
 
-Read before working: [docs/product.md](docs/product.md), [docs/roles.md](docs/roles.md), [docs/activity-contract.md](docs/activity-contract.md), [docs/decisions.md](docs/decisions.md).
+Read before working: [docs/product.md](docs/product.md), [docs/structure.md](docs/structure.md), [docs/roles.md](docs/roles.md), [docs/activity-contract.md](docs/activity-contract.md), [docs/decisions.md](docs/decisions.md).
 
 ## Hard rules
 
@@ -17,12 +17,14 @@ Read before working: [docs/product.md](docs/product.md), [docs/roles.md](docs/ro
 
 ## Code
 
+The team knows only TypeScript, JavaScript and Python. Don't add other languages.
+
 - `api/`: FastAPI on Python 3.12 with uv. From `api/`: `uv run ruff check .`, `uv run ruff format .`, `uv run pytest`.
-- `agent/`: C#/.NET Windows app. Not started. It must run in the user's session, because a Windows service can't see the desktop.
-- `web/`: Next.js dashboard. Not started.
+- `agent/`: Windows app in TypeScript with Electron. From `agent/`: `npm run check`, `npm test`, `npm run build`. Rules go in `src/core/` with no Electron imports, everything else in `src/app/`. It must run in the user's session, because a Windows service can't see the desktop.
+- `web/`: Next.js dashboard. From `web/`: `npm run build`. Call the API only through `lib/`, from the server. Keep `prefetch={false}` on links, because views of someone's data are logged.
 - `infra/main.bicep`: check with `az bicep build -f infra/main.bicep`.
-- Change [docs/activity-contract.md](docs/activity-contract.md) first when the app and the API need a new field.
-- Required CI job names (`API (lint + test)`, `Docker build (api)`, `Bicep build`) are used by branch protection. Renaming one means updating `scripts/setup-github.ps1` and the repo settings.
+- Change [docs/activity-contract.md](docs/activity-contract.md) and `docs/samples/activity.json` first when the app and the API need a new field. Tests on both sides read the sample.
+- Required CI job names (`API (lint + test)`, `Docker build (api)`, `Agent build`, `Dashboard build`, `Bicep build`) are used by branch protection. Renaming one means updating `scripts/setup-github.ps1` and the repo settings.
 
 ## Branches and deploys
 

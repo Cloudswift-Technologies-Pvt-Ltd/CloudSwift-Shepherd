@@ -1,5 +1,16 @@
 # Contributing to Shepherd
 
+## Contributors
+
+| Person | GitHub | Works in |
+|---|---|---|
+| Nithin (maintainer) | [@0xnithinmys](https://github.com/0xnithinmys) | Reviews, merges, releases, `scripts/` |
+| Monisha | [@monisha011](https://github.com/monisha011) | `agent/`, `infra/` |
+| Anirudh | [@AnirudhsGopal18](https://github.com/AnirudhsGopal18) | `api/` |
+| Varshitha | [@varshithar306](https://github.com/varshithar306) | `web/` |
+
+Stay in your own folders. If you need a change in someone else's, ask them first. The [folder structure](docs/structure.md) shows where everything goes.
+
 ## The rules
 
 1. **Work only on what the maintainer has given you.** Wait for instructions before starting.
@@ -12,7 +23,7 @@
 
 ## First-time setup
 
-Install Git, Docker Desktop, [uv](https://docs.astral.sh/uv/) and the GitHub CLI, then:
+Everyone needs Git and the [GitHub CLI](https://cli.github.com/). Then:
 
 ```powershell
 gh auth login
@@ -22,7 +33,39 @@ git fetch upstream
 git switch -c dev upstream/dev
 ```
 
-`origin` is your fork and `upstream` is CloudSwift. If you already have a `dev` branch, use `git switch dev`.
+`origin` is your fork and `upstream` is CloudSwift.
+
+**Already have a clone from before 25 December?** The project was restarted, so make a fresh branch: `git fetch upstream`, then `git switch -C dev upstream/dev`. This replaces your local `dev`, so save any work there first.
+
+## Run your part
+
+Each block starts from the main folder.
+
+**API:** needs [uv](https://docs.astral.sh/uv/)
+
+```powershell
+cd api
+uv sync
+uv run uvicorn app.main:app --reload      # http://localhost:8000/healthz
+```
+
+**Dashboard:** needs [Node.js](https://nodejs.org/) 24
+
+```powershell
+cd web
+npm install
+npm run dev                               # http://localhost:3000
+```
+
+It shows "API: ok" when the API is running too.
+
+**Windows app:** needs [Node.js](https://nodejs.org/) 24
+
+```powershell
+cd agent
+npm install
+npm start                                 # look for the icon near the clock
+```
 
 ## Every task
 
@@ -32,8 +75,7 @@ git switch dev
 git pull upstream dev
 git switch -c feat/shift-start
 
-# 2. Work, then check
-cd api; uv run ruff check .; uv run ruff format .; uv run pytest; cd ..
+# 2. Work, then run the checks below
 
 # 3. Commit and push to your fork
 git add -A
@@ -43,6 +85,13 @@ git push -u origin HEAD
 # 4. Open the pull request into dev
 gh pr create --repo Cloudswift-Technologies-Pvt-Ltd/CloudSwift-Shepherd --base dev --fill
 ```
+
+| Part | Checks to run before you push |
+|---|---|
+| `api/` | `uv run ruff check .`, `uv run ruff format .`, `uv run pytest` |
+| `web/` | `npm run build` |
+| `agent/` | `npm run check`, `npm test`, `npm run build` |
+| `infra/` | `az bicep build -f infra/main.bicep` |
 
 If `dev` moves while your pull request is open: `git fetch upstream`, `git rebase upstream/dev`, then `git push --force-with-lease`.
 
