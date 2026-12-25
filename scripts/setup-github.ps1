@@ -73,7 +73,7 @@ try {
 Write-Host "Forks: contributors (Triage role) work from private forks"
 $org = $Repo.Split("/")[0]
 try { Invoke-GhJson PATCH "orgs/$org" @{ members_can_fork_private_repositories = $true } } catch { Write-Warning "Could not allow private forks for the org. An org owner must turn this on. $_" }
-Invoke-GhJson PATCH "repos/$Repo" @{ allow_forking = $true }
+try { Invoke-GhJson PATCH "repos/$Repo" @{ allow_forking = $true } } catch { Write-Warning "Could not set forking on the repo. Public repos can always be forked, so this is expected there. $_" }
 
 Write-Host "CI on fork pull requests (no secrets, read-only token)"
 $forkCi = @{
