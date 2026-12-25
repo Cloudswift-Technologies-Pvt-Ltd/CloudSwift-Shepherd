@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from app.errors import ForbiddenError, NotFoundError, UpstreamError
+from app.core.errors import ForbiddenError, NotFoundError, UpstreamError
 from app.main import create_app
 
 

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudSwift Shepherd</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    nav { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem 1.5rem; background: #0f172a; color: #f8fafc; }
+    nav strong { font-size: 1rem; margin-right: auto; }
+    nav a { color: #cbd5e1; text-decoration: none; font-size: 0.9rem; }
+    nav a.active, nav a:hover { color: #ffffff; }
+    main { max-width: 960px; margin: 2rem auto; padding: 0 1.5rem; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; }
+    code { background: #f1f5f9; padding: 0.15rem 0.35rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <strong>CloudSwift Shepherd</strong>
+    <a href="#overview" class="active" data-page="overview">Overview</a>
+    <a href="#health" data-page="health">Health (3.4)</a>
+    <a href="#assistant" data-page="assistant">IT Assistant (2.9)</a>
+  </nav>
+  <main>
+    <div class="card" id="content">
+      <h2>Shepherd UI Shell</h2>
+      <p>API status: <span id="api-status">checking...</span></p>
+    </div>
+  </main>
+  <script>
+    const pages = {
+      overview: '<h2>Shepherd UI Shell</h2><p>API status: <span id="api-status">checking...</span></p>',
+      health: '<h2>Device Health Charts</h2><p>Planned for task 3.4.</p>',
+      assistant: '<h2>IT Assistant</h2><p>Planned for task 2.9.</p>',
+    };
+
+    async function refreshStatus() {
+      const el = document.getElementById("api-status");
+      if (!el) return;
+      try {
+        const res = await fetch("/version");
+        const data = await res.json();
+        el.textContent = `ok (${data.environment}, ${data.version})`;
+      } catch {
+        el.textContent = "unreachable";
+      }
+    }
+
+    document.querySelectorAll("nav a[data-page]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        document.querySelectorAll("nav a").forEach((a) => a.classList.remove("active"));
+        link.classList.add("active");
+        document.getElementById("content").innerHTML = pages[link.dataset.page] || pages.overview;
+        if (link.dataset.page === "overview") refreshStatus();
+      });
+    });
+
+    refreshStatus();
+  </script>
+</body>
+</html>
