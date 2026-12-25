@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   1. Creates or updates the Azure resources (infra/main.bicep).
-  2. Points both apps at the images that the "Publish images" workflow built from main.
+  2. Points the API at the image that the "Publish images" workflow built from main.
 
   Runs from your laptop with your own az login. Contributor on the resource
   group is enough: nothing here assigns roles.
@@ -36,14 +36,13 @@ Write-Host "Using subscription $SubscriptionId, resource group $ResourceGroup"
 Invoke-Az account set --subscription $SubscriptionId | Out-Null
 Invoke-Az group create -n $ResourceGroup -l $Location --tags app=cloudswift-shepherd -o none
 
-# Images built from GitHub main, tagged with the git tree hash of each folder.
+# Image built from GitHub main, tagged with the git tree hash of its folder.
 git fetch --quiet origin main
 if ($LASTEXITCODE -ne 0) { throw "git fetch failed" }
-$apiImage  = "ghcr.io/$Owner/shepherd-api:$(git rev-parse origin/main:api)"
-$meshImage = "ghcr.io/$Owner/shepherd-meshcentral:$(git rev-parse origin/main:meshcentral)"
+$apiImage = "ghcr.io/$Owner/shepherd-api:$(git rev-parse origin/main:api)"
 
 if (-not $InfraOnly) {
-  foreach ($image in @($apiImage, $meshImage)) {
+  foreach ($image in @($apiImage)) {
     docker manifest inspect $image *> $null
     if ($LASTEXITCODE -ne 0) {
       throw "Image $image isn't published yet. Wait for the 'Publish images' workflow on main to finish, then run this again."
@@ -58,24 +57,21 @@ function Get-CurrentImage([string]$App) {
   return $img
 }
 if ($InfraOnly) {
-  $apiImage  = Get-CurrentImage "shepherd-api-prod"
-  $meshImage = Get-CurrentImage "shepherd-mesh-prod"
+  $apiImage = Get-CurrentImage "shepherd-api-prod"
 }
 
 Write-Host "Deploying"
-Write-Host "  API:         $(if ($apiImage) { $apiImage } else { '(placeholder)' })"
-Write-Host "  MeshCentral: $(if ($meshImage) { $meshImage } else { '(placeholder)' })"
+Write-Host "  API: $(if ($apiImage) { $apiImage } else { '(placeholder)' })"
 
 $outputs = Invoke-Az deployment group create `
   --name "shepherd-$(Get-Date -Format yyyyMMdd-HHmmss)" `
   -g $ResourceGroup `
   -f infra/main.bicep `
   -p infra/main.bicepparam `
-  -p apiImage=$apiImage meshImage=$meshImage `
+  -p apiImage=$apiImage `
   --query properties.outputs -o json | ConvertFrom-Json
 
 $apiUrl = $outputs.apiUrl.value
-$meshUrl = $outputs.meshUrl.value
 
 if ($apiImage) {
   Write-Host "Checking the API responds"
@@ -88,6 +84,4 @@ if ($apiImage) {
 
 Write-Host ""
 Write-Host "Done."
-Write-Host "  API:         $apiUrl"
-Write-Host "  MeshCentral: $meshUrl"
-Write-Host "First deploy? Open MeshCentral now and create the admin account: the first account becomes admin."
+Write-Host "  API: $apiUrl"

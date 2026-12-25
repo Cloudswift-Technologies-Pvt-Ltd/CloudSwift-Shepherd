@@ -33,7 +33,8 @@ body:
       label: Area
       options:
         - API
-        - MeshCentral / agent
+        - Windows app
+        - Dashboard
         - Infrastructure / deploy
         - Other
   - type: textarea

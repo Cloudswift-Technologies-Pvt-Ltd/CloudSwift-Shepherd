@@ -10,7 +10,6 @@ class Settings(BaseSettings):
 
     environment: str = "local"
     version: str = "dev"
-    meshcentral_url: str = "http://localhost:8080"
 
 
 @lru_cache

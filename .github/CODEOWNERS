@@ -7,5 +7,4 @@
 # Production access and security-sensitive areas need a maintainer every time.
 /infra/                 @0xnithinmys
 /.github/               @0xnithinmys
-/meshcentral/           @0xnithinmys
 /scripts/               @0xnithinmys

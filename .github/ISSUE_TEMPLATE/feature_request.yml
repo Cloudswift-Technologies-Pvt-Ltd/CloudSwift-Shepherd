@@ -19,16 +19,16 @@ body:
   - type: dropdown
     id: area
     attributes:
-      label: Proposal area
+      label: Area
       options:
-        - 1. Conversational IT assistant
-        - 2. Predictive monitoring and self-healing
-        - 4. Zero-trust device access
-        - 5. Safer remote access and audit logs
-        - 6. Lost device response
+        - Windows app
+        - API
+        - Dashboard
+        - Reports
+        - Privacy and security
         - Other
   - type: textarea
     id: privacy
     attributes:
       label: Employee impact
-      description: Does this collect new data from laptops, or let IT do something new to them? How will the employee know?
+      description: Does this collect new data about employees? How will they know?

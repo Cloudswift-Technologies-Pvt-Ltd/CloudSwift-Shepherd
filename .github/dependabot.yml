@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: uv
     directory: /api
+    target-branch: dev
     schedule:
       interval: weekly
     groups:
@@ -9,12 +10,14 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: docker
-    directories: ["/api", "/meshcentral"]
+    directory: /api
+    target-branch: dev
     schedule:
       interval: weekly
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: dev
     schedule:
       interval: weekly
     groups:

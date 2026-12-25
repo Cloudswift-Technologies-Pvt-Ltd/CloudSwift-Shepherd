@@ -18,10 +18,13 @@ htmlcov/
 # Node
 node_modules/
 
-# MeshCentral local data
-meshcentral-data/
-meshcentral-files/
-meshcentral-backups/
+# Next.js
+.next/
+
+# .NET
+bin/
+obj/
+publish/
 
 # Local databases
 *.db

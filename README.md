@@ -1,81 +1,71 @@
 # CloudSwift Shepherd
 
-Shepherd is CloudSwift's platform for looking after company laptops: see every device and its health, support employees remotely, and keep devices and company data safe.
+Shepherd is CloudSwift's internal tool for shifts, attendance and work activity. Employees start their shift in a small Windows app, and managers see how the shift went. Employees always know when it is on.
 
-It grows out of the laptop-monitoring prototype (device list, health checks, live screen, remote commands and files, activity log, website blocking) and adds the features in the enhancement proposal: a chat assistant for IT, predictive monitoring and self-healing, zero-trust device access, safer remote access with full audit logs, and lost-device response.
+It answers five questions:
 
-Work tracking (hours and work delivered) lives in a separate product, CloudPulse.
+1. Did the employee start their shift?
+2. How many hours did they work?
+3. How much of that time was active, idle or on a break?
+4. Which apps did they use?
+5. Were there gaps nobody has explained?
 
-## How it fits together
+**Status:** just started. The API has only a health check. The Windows app and dashboard are not built yet.
+
+## How it works
+
+1. An admin adds an employee and sets their shift.
+2. The employee installs the Windows app, reads what is recorded and agrees.
+3. They press **Start shift**. The tray icon shows that monitoring is on.
+4. The manager sees who is working, idle, on a break, late or offline.
+5. Monitoring stops when the shift ends, and the daily report is ready.
+
+## Architecture
 
 ```mermaid
-flowchart TB
-    admin["IT admin<br/>(browser)"]
+flowchart LR
+    employee["Employee's laptop<br/>Windows app (C#/.NET)"]
+    manager["Admin or manager<br/>(browser)"]
 
-    subgraph laptops["Company laptops"]
-        agent["MeshCentral agent<br/>(Windows service)"]
-    end
-
-    subgraph azure["Azure: rg-shepherd-prod (Central India)"]
-        subgraph apps["Container Apps"]
-            mesh["MeshCentral<br/>dashboard, devices, remote sessions, event log<br/>always 1 replica"]
-            api["Shepherd API (FastAPI)<br/>0 to 3 replicas"]
-        end
-        files[("Azure Files<br/>MeshCentral data and files")]
-        logs[("Log Analytics<br/>30 days")]
-    end
-
-    subgraph planned["Planned"]
+    subgraph azure["Azure"]
+        web["Dashboard<br/>(Next.js)"]
+        api["Shepherd API<br/>(FastAPI)"]
         db[("PostgreSQL")]
-        llm["LLM for the IT assistant"]
-        entra["Entra ID<br/>sign-in and device access"]
     end
 
-    subgraph delivery["Build and deploy"]
-        repo["GitHub main"]
-        ghcr["ghcr.io images"]
-        deploy["Maintainer runs<br/>deploy.ps1"]
-    end
-
-    admin -->|HTTPS| mesh
-    agent <-->|encrypted WebSocket| mesh
-    mesh --> files
-    mesh --> logs
-    api --> logs
-
-    api -.->|device data, approved actions| mesh
-    api -.-> db
-    api -.-> llm
-    api -.-> entra
-
-    repo -->|Publish images workflow| ghcr
-    ghcr --> deploy
-    deploy -->|Bicep| apps
+    employee -->|"shift, activity and breaks<br/>HTTPS, only during the shift"| api
+    manager -->|HTTPS| web
+    web --> api
+    api --> db
 ```
 
-Solid lines work today. Dashed lines are planned. The API never talks to laptops directly: everything goes through MeshCentral. More in [docs/architecture.md](docs/architecture.md).
+Only the API exists today. More in [docs/architecture.md](docs/architecture.md).
 
 | Folder | What it is |
 |---|---|
+| [agent/](agent/) | Windows app (not started) |
 | [api/](api/) | Shepherd API: FastAPI, Python 3.12, managed with uv |
-| [meshcentral/](meshcentral/) | The device-management server and agent, MeshCentral 1.3.3 in a container |
-| [infra/](infra/) | Azure resources as Bicep: Container Apps, storage, logs |
-| [.github/workflows/](.github/workflows/) | CI on every PR; publishes images from `main` |
-| [scripts/](scripts/) | GitHub setup and the Azure deploy script |
-| [docs/](docs/) | [Feature list](docs/features.md), [team roles and tasks](docs/roles.md), architecture, Azure and decisions |
+| [web/](web/) | Dashboard (not started) |
+| [infra/](infra/) | Azure resources as Bicep |
+| [scripts/](scripts/) | GitHub setup and Azure deploy |
+| [docs/](docs/) | [Product spec](docs/product.md), [tasks](docs/roles.md), [activity contract](docs/activity-contract.md), [privacy](docs/privacy.md), [decisions](docs/decisions.md), [Azure](docs/azure.md) |
+
+## What it never does
+
+- Record keystrokes, the webcam or the microphone
+- Take screenshots or record the screen
+- Read messages, emails, files or page content
+- Run hidden, or record anything outside a started shift
 
 ## Run it locally
 
-Needs Docker Desktop. For API work you also need [uv](https://docs.astral.sh/uv/).
+Needs Docker Desktop:
 
 ```powershell
 docker compose up --build
 ```
 
-- API: http://localhost:8000/healthz
-- MeshCentral: http://localhost:8080. The first account you create becomes the admin.
-
-API only, with reload on save:
+Then open http://localhost:8000/healthz. For API work, install [uv](https://docs.astral.sh/uv/):
 
 ```powershell
 cd api
@@ -84,21 +74,15 @@ uv run uvicorn app.main:app --reload
 uv run pytest
 ```
 
-## Environments
+## Branches
 
-| Environment | Gets new code when |
+| Branch | Use |
 |---|---|
-| Local | you run `docker compose up --build` |
-| Azure | a PR is merged to `main` (images are published), then the maintainer runs `scripts/deploy.ps1` |
+| `dev` | Daily work. Open pull requests here |
+| `main` | Finished work, ready to deploy |
 
-Details in [docs/azure.md](docs/azure.md).
-
-## Contributing
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md). In short: fork the repo, open a PR from your fork, CI must pass, and the maintainer reviews and merges. Only the maintainer has Write access.
-
-Security problems: see [SECURITY.md](SECURITY.md). Don't open a public issue.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first pull request. For security problems, see [SECURITY.md](SECURITY.md).
 
 ## License
 
-Proprietary. © CloudSwift Technologies Pvt Ltd. See [LICENSE](LICENSE). MeshCentral is Apache-2.0 and keeps its own license.
+Proprietary. © CloudSwift Technologies Pvt Ltd. See [LICENSE](LICENSE).
