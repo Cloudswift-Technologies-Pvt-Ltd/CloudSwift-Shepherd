@@ -237,6 +237,15 @@ resource mesh 'Microsoft.App/containerApps@2024-03-01' = {
             { volumeName: 'mesh-data', mountPath: '/opt/meshcentral/meshcentral-data' }
             { volumeName: 'mesh-files', mountPath: '/opt/meshcentral/meshcentral-files' }
           ]
+          probes: empty(meshImage) ? [] : [
+            {
+              type: 'Liveness'
+              httpGet: { path: '/health.ashx', port: 8080 }
+              initialDelaySeconds: 60
+              periodSeconds: 30
+              failureThreshold: 3
+            }
+          ]
         }
       ]
       volumes: [

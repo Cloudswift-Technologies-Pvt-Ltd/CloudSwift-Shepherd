@@ -19,4 +19,7 @@ USER node
 VOLUME ["/opt/meshcentral/meshcentral-data", "/opt/meshcentral/meshcentral-files"]
 
 EXPOSE 8080
+# Check HTTP (Azure) first, then HTTPS (local testing)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8080/health.ashx || wget -qO- --no-check-certificate https://127.0.0.1:8080/health.ashx || exit 1
 ENTRYPOINT ["./entrypoint.sh"]
