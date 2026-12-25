@@ -37,10 +37,11 @@ It must handle sleep, restarts and lost internet, never count time twice, and st
 ### 4. Breaks and gaps
 - Reasons: lunch, personal break, internet issue, system issue, meeting, other
 - Gaps over 15 minutes are found automatically
-- The employee explains, the manager approves or rejects, and the history is kept
+- The manager sees break history, and approves or rejects break reasons
+- The employee explains a gap, the manager approves or rejects it, and the history is kept
 
 ### 5. Live team page
-- Counts: working, idle, on break, locked, offline, late and not started
+- Counts: total employees, working, idle, on break, locked, offline, late and not started
 - For each person: status, current app, time in it, shift, hours today and last activity
 - Refreshes every 30 to 60 seconds. No live screen viewing
 
@@ -52,7 +53,7 @@ Employee, planned shift, actual start and finish, total time, active, idle, lock
 - **Team:** total and average hours, attendance, missed shifts, idle trend, apps and breaks
 
 ### 8. Security and privacy
-Built from the first week, not added at the end: roles, employees' access to their own data, access log, encryption, session expiry, consent records, correction requests and automatic deletion.
+Built from the first week, not added at the end: roles, employees' access to their own data, access log, encryption, limits on who can download reports, session expiry, consent records, correction requests and automatic deletion.
 
 ## After the pilot
 
@@ -60,10 +61,12 @@ Built from the first week, not added at the end: roles, employees' access to the
 - **List of all open apps.** Show the apps that are open, not only the one in front.
 - **Meetings and calls.** Stop calls and meetings showing as idle.
 - **Google and Microsoft sign-in.** Let people sign in with their work account.
-- **Alerts and weekly emails.** Late, not started and long gaps, plus the weekly report by email.
+- **Alerts and weekly emails.** Tell admins and managers about late or missing shifts, long gaps and unusual activity, and email the weekly report.
 - **App categories.** Work, neutral and non-work apps, set for each role.
-- **Trends.** Compare weeks and teams.
+- **Trends.** Compare weeks, teams and departments.
+- **Shift scheduling and calendars.** Custom and changing shifts, linked to Outlook or Google Calendar.
+- **App health.** Show laptops where the app is out of date, stopped or not sending data.
 
 ## Never build
 
-Keystrokes · webcam · microphone · screenshots · screen recording · live screen viewing · message or email content · personal files · full web addresses or search queries · hidden mode · facial recognition · automatic productivity scores
+Keystrokes · webcam · microphone · screenshots · screen recording · live screen viewing · message or email content · personal files · full web addresses or search queries · hidden mode · facial recognition · automatic productivity scores · website blocking

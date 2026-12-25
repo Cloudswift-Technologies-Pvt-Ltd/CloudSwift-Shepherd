@@ -39,7 +39,7 @@ Dates are targets. If work slips, move the pilot. Don't skip consent or security
 | A7 | 5 | **Breaks with reasons.** Start and End break, with the reasons in the product spec. | Nothing is recorded during a break, and its reason reaches the API. | A4, B9 |
 | A8 | 5 | **Offline storage and sync.** Keep activity encrypted on the laptop while offline, then send it. | After an hour offline everything arrives once, with no duplicates. | B7 |
 | A9 | 6 | **Today panel.** Show the shift, hours worked, idle time, break time and connection status. | The numbers match the dashboard for the same day. | B8 |
-| A10 | 6 | **Azure hosting, database and backups.** PostgreSQL, HTTPS and daily backups in Bicep, with secrets kept out of the repo. | The API runs on Azure with the database, and one restore has been tested. | B2 |
+| A10 | 6 | **Azure hosting, database and backups.** PostgreSQL encrypted at rest, HTTPS and daily backups in Bicep, with secrets kept out of the repo. | The API runs on Azure with the database, and one restore has been tested. | B2 |
 | A11 | 7 | **Installer and safe updates.** One signed installer. Updates are checked before they are installed. | It installs without a Windows warning, and a changed update file is refused. | A2 |
 
 ## Anirudh: API
@@ -54,7 +54,7 @@ Dates are targets. If work slips, move the pilot. Don't skip consent or security
 | B6 | 3 | **Shift start and end.** Record starts and ends. Work out on time, late, not started and left early. | Each status has a test, and a forgotten shift closes at its end time. | B4 |
 | B7 | 4 | **Receive activity.** Accept batches as described in the activity contract. | Repeated data is stored once, and anything outside a started shift is refused. | B6 |
 | B8 | 4 | **Time calculations.** Work out active, idle, locked, break and missing time for a day. | Tests cover overlaps, sleep, an overnight shift and two laptops. | B7 |
-| B9 | 5 | **Breaks, gaps and approvals.** Find gaps over 15 minutes. Employees explain them, managers approve or reject them. | Nobody can approve their own gap, and the history is kept. | B8 |
+| B9 | 5 | **Breaks, gaps and approvals.** Store breaks and their reasons. Find gaps over 15 minutes. Employees explain them, and managers approve or reject reasons and explanations. | Nobody can approve their own break or gap, and the history is kept. | B8 |
 | B10 | 6 | **Daily and weekly report data.** Everything the daily, weekly and team reports need. | Totals for a sample week match a hand-worked example. | B8, B9 |
 | B11 | 7 | **Access log, deletion and corrections.** Log who viewed whose data, delete old data automatically, and accept correction requests. | Every view of someone's data is logged, and data past its limit is gone. | B4 |
 
@@ -65,10 +65,10 @@ Dates are targets. If work slips, move the pilot. Don't skip consent or security
 | D1 | 1 | **Dashboard project and layout.** Next.js app in web/ with navigation, shared components and a CI job. | CI builds it, and it shows the API's health status. | - |
 | D2 | 2 | **Login and first password change.** Login page, second factor for admins, and a forced change of a temporary password. | Each role lands on the right page after login. | B3 |
 | D3 | 3 | **Employee management.** Add, edit and deactivate people. Show laptop connection, app version, last seen and consent. | Nithin can add an employee without help from a developer. | B4, B5 |
-| D4 | 4 | **Live team page.** Counts and a table: working, idle, on break, locked, offline, late or not started, with the current app and time. | A change on a test laptop shows within 60 seconds. | B6, B7 |
+| D4 | 4 | **Live team page.** Counts and a table: total employees, working, idle, on break, locked, offline, late or not started, with the current app and time. | A change on a test laptop shows within 60 seconds. | B6, B7 |
 | D5 | 5 | **Employee day page.** Timeline, time per app, breaks and gaps for one day. | It explains every minute of a test shift. | B8 |
-| D6 | 5 | **Breaks and gap approvals.** Employees explain gaps. Managers approve or reject them and see the history. | Unresolved gaps show on the team page until they are handled. | B9 |
-| D7 | 6 | **Daily report.** One report per employee per shift, with PDF, Excel and CSV downloads. | It has every field in the product spec, and downloads are logged. | B10 |
+| D6 | 5 | **Breaks and gap approvals.** Employees explain gaps. Managers see break history, and approve or reject break reasons and gap explanations. | Unresolved gaps show on the team page until they are handled. | B9 |
+| D7 | 6 | **Daily report.** One report per employee per shift, with PDF, Excel and CSV downloads. | It has every field in the product spec. Only the person's manager and admins can download it, and downloads are logged. | B10 |
 | D8 | 7 | **Monday to Friday reports.** One for each employee and one for the team, with date filters and downloads. | Totals match the five daily reports. | B10, D7 |
 | D9 | 7 | **My data page.** Employees see their own records, who viewed them, and can ask for a correction. | An employee sees only their own data. | B11 |
 
@@ -90,9 +90,11 @@ Dates are targets. If work slips, move the pilot. Don't skip consent or security
 | L2 | **List of all open apps.** Show the apps that are open, not only the one in front. | Monisha |
 | L3 | **Meetings and calls.** Stop calls and meetings showing as idle. | Monisha |
 | L4 | **Google and Microsoft sign-in.** Let people sign in with their work account. | Anirudh |
-| L5 | **Alerts and weekly emails.** Late, not started and long gaps, plus the weekly report by email. | Anirudh |
+| L5 | **Alerts and weekly emails.** Tell admins and managers about late or missing shifts, long gaps and unusual activity, and email the weekly report. | Anirudh |
 | L6 | **App categories.** Work, neutral and non-work apps, set for each role. | Varshitha |
-| L7 | **Trends.** Compare weeks and teams. | Varshitha |
+| L7 | **Trends.** Compare weeks, teams and departments. | Varshitha |
+| L8 | **Shift scheduling and calendars.** Custom and changing shifts, linked to Outlook or Google Calendar. | Anirudh |
+| L9 | **App health.** Show laptops where the app is out of date, stopped or not sending data. | Monisha |
 
 ## Working together
 
