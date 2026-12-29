@@ -30,6 +30,13 @@ export function createSignIn(api: Api, deviceId: string) {
   return {
     step,
     signIn,
+    heartbeat: (hostname: string, appVersion: string) => api.heartbeat(token, deviceId, hostname, appVersion),
+    // The server no longer accepts the token, so forget it.
+    expire(): Step {
+      session = signedOut;
+      token = '';
+      return step();
+    },
     async changePassword(current: string, next: string): Promise<Step> {
       await api.changePassword(token, current, next);
       // Sign in again, so it works whether or not the old token stays valid.
