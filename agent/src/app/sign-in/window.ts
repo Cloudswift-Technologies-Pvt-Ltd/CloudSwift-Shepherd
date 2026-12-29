@@ -1,17 +1,25 @@
-
+import { hostname } from 'node:os';
 import path from 'node:path';
 import { app, BrowserWindow, ipcMain } from 'electron';
 import { createApi } from '../../core/api.ts';
 import { getDeviceId } from '../../core/device-id.ts';
 import { createSignIn } from '../../core/sign-in/flow.ts';
 import { errorMessage } from '../../core/sign-in/messages.ts';
+import type { Step } from '../../core/sign-in/next-step.ts';
+import { keepOnline } from '../../core/sign-in/online.ts';
 import { passwordProblems } from '../../core/sign-in/password.ts';
 
-const nextScreen = {
+const messages: Record<Step, string> = {
   'sign-in': 'Please sign in.',
   'change-password': 'Please change your temporary password.',
-  notice: 'Signed in. Next: the monitoring notice (screen not built yet).',
-  'signed-in': 'You are signed in.',
+  notice: 'Please read the monitoring notice.',
+  'signed-in': 'You are signed in. You can close this window.',
+};
+
+const pages: Partial<Record<Step, string>> = {
+  'sign-in': 'sign-in.html',
+  'change-password': 'change-password.html',
+  notice: 'notice.html',
 };
 
 export function openSignInWindow(): void {
@@ -19,36 +27,52 @@ export function openSignInWindow(): void {
   const flow = createSignIn(api, getDeviceId(path.join(app.getPath('userData'), 'device-id')));
 
   const window = new BrowserWindow({
-    width: 420,
-    height: 560,
+    width: 460,
+    height: 640,
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(import.meta.dirname, 'preload.cjs') },
   });
-  const show = (page: string) => void window.loadFile(path.join(app.getAppPath(), 'src', 'app', 'sign-in', page));
+  const show = (step: Step) => {
+    const page = pages[step];
+    if (page && !window.isDestroyed()) void window.loadFile(path.join(app.getAppPath(), 'src', 'app', 'sign-in', page));
+  };
+  const online = keepOnline(flow, hostname(), app.getVersion(), show);
   let signedInEmail = '';
 
-  ipcMain.handle('sign-in', async (_event, email: unknown, password: unknown) => {
-    if (typeof email !== 'string' || typeof password !== 'string') return 'Enter your email and password.';
+  // Runs one action, then moves to whichever screen comes next.
+  async function move(action: () => Promise<Step>): Promise<string> {
+    const before = flow.step();
     try {
-      const step = await flow.signIn(email, password);
-      signedInEmail = email;
-      if (step === 'change-password') show('change-password.html');
-      return nextScreen[step];
+      const step = await action();
+      online.update(step);
+      if (step !== before) show(step);
+      return messages[step];
     } catch (error) {
+      online.update(flow.step());
       return errorMessage(error);
     }
+  }
+
+  ipcMain.handle('sign-in', (_event, email: unknown, password: unknown) => {
+    if (typeof email !== 'string' || typeof password !== 'string') return 'Enter your email and password.';
+    signedInEmail = email;
+    return move(() => flow.signIn(email, password));
   });
 
-  ipcMain.handle('change-password', async (_event, current: unknown, next: unknown) => {
+  ipcMain.handle('change-password', (_event, current: unknown, next: unknown) => {
     if (typeof current !== 'string' || typeof next !== 'string') return 'Fill in all the boxes.';
     const problems = passwordProblems(next, current, signedInEmail);
     if (problems.length > 0) return problems.join('\n');
-    try {
-      return nextScreen[await flow.changePassword(current, next)];
-    } catch (error) {
-      return errorMessage(error);
-    }
+    return move(() => flow.changePassword(current, next));
   });
 
-  show('sign-in.html');
+  // The notice is still a draft, so an installed app must not record agreement to it.
+  ipcMain.handle('accept-notice', () => {
+    if (app.isPackaged) return 'This notice is not approved yet. Please contact your admin.';
+    return move(() => flow.acceptNotice());
+  });
+
+  ipcMain.handle('decline-notice', () => move(() => flow.signOut()));
+
+  show('sign-in');
 }
