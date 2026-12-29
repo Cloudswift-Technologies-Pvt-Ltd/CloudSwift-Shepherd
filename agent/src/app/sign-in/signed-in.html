@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'">
+  <title>Shepherd</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 32px; color: #1b2733; }
+    button { padding: 10px 16px; border: 0; border-radius: 4px; font: inherit; background: #0b4f8a; color: white; }
+    button:disabled { opacity: 0.5; }
+  </style>
+</head>
+<body>
+  <h2>You are signed in</h2>
+  <p>You can close this window. Shepherd stays near the clock.</p>
+  <button id="out">Sign out</button>
+  <p id="message" role="status"></p>
+  <script src="signed-in.js"></script>
+</body>
+</html>

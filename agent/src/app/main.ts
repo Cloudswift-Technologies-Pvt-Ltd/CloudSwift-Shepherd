@@ -1,12 +1,13 @@
 import { app } from 'electron';
-import { openSignInWindow } from './sign-in/window.ts';
+import { setUpSignIn } from './sign-in/window.ts';
 import { createTray } from './tray.ts';
 
 // One copy per signed-in user.
 if (app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
-    createTray();
-    openSignInWindow();
+    const open = setUpSignIn();
+    createTray(open);
+    open();
   });
   // Closing the window must not close the tray icon.
   app.on('window-all-closed', () => {});

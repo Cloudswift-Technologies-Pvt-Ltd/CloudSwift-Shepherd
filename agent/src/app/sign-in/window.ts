@@ -13,29 +13,44 @@ const messages: Record<Step, string> = {
   'sign-in': 'Please sign in.',
   'change-password': 'Please change your temporary password.',
   notice: 'Please read the monitoring notice.',
-  'signed-in': 'You are signed in. You can close this window.',
+  'signed-in': 'You are signed in.',
 };
 
 const pages: Partial<Record<Step, string>> = {
   'sign-in': 'sign-in.html',
   'change-password': 'change-password.html',
   notice: 'notice.html',
+  'signed-in': 'signed-in.html',
 };
 
-export function openSignInWindow(): void {
+// Sets the app up once, and returns a function that opens the window.
+export function setUpSignIn(): () => void {
   const api = createApi(process.env.SHEPHERD_API_URL ?? 'http://localhost:8000');
   const flow = createSignIn(api, getDeviceId(path.join(app.getPath('userData'), 'device-id')));
 
-  const window = new BrowserWindow({
-    width: 460,
-    height: 640,
-    autoHideMenuBar: true,
-    webPreferences: { preload: path.join(import.meta.dirname, 'preload.cjs') },
-  });
+  let window: BrowserWindow | undefined;
+
   const show = (step: Step) => {
     const page = pages[step];
-    if (page && !window.isDestroyed()) void window.loadFile(path.join(app.getAppPath(), 'src', 'app', 'sign-in', page));
+    if (page) void window?.loadFile(path.join(app.getAppPath(), 'src', 'app', 'sign-in', page));
   };
+
+  function open(): void {
+    if (window) {
+      window.show();
+      window.focus();
+      return;
+    }
+    window = new BrowserWindow({
+      width: 460,
+      height: 640,
+      autoHideMenuBar: true,
+      webPreferences: { preload: path.join(import.meta.dirname, 'preload.cjs') },
+    });
+    window.on('closed', () => (window = undefined));
+    show(flow.step());
+  }
+
   const online = keepOnline(flow, hostname(), app.getVersion(), show);
   let signedInEmail = '';
 
@@ -49,6 +64,7 @@ export function openSignInWindow(): void {
       return messages[step];
     } catch (error) {
       online.update(flow.step());
+      if (flow.step() !== before) show(flow.step());
       return errorMessage(error);
     }
   }
@@ -74,5 +90,7 @@ export function openSignInWindow(): void {
 
   ipcMain.handle('decline-notice', () => move(() => flow.signOut()));
 
-  show('sign-in');
+  ipcMain.handle('sign-out', () => move(() => flow.signOut()));
+
+  return open;
 }

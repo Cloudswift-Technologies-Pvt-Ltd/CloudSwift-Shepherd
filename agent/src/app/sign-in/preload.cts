@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('shepherd', {
   changePassword: (current: string, next: string) => ipcRenderer.invoke('change-password', current, next),
   acceptNotice: () => ipcRenderer.invoke('accept-notice'),
   declineNotice: () => ipcRenderer.invoke('decline-notice'),
+  signOut: () => ipcRenderer.invoke('sign-out'),
 });
