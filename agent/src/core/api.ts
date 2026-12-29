@@ -6,13 +6,17 @@ export interface LoginResult {
   expires_at: string;
   must_change_password: boolean;
   role: string;
+  consent_required: boolean;
+  policy_version: string;
 }
 
 export class ApiError extends Error {
   status: number;
-  constructor(status: number) {
+  code: string;
+  constructor(status: number, code = '') {
     super(`API request failed with status ${status}`);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -31,7 +35,10 @@ export function createApi(baseUrl: string, send: typeof fetch = fetch) {
       headers,
       body: body ? JSON.stringify(body) : undefined,
     });
-    if (!response.ok) throw new ApiError(response.status);
+    if (!response.ok) {
+      const reply = (await response.json().catch(() => null)) as { error?: { code?: string } } | null;
+      throw new ApiError(response.status, reply?.error?.code);
+    }
     return response.status === 204 ? undefined : response.json();
   }
 

@@ -34,3 +34,7 @@ test('a rejected request raises an error with the status', async () => {
 test('plain http is refused', () => {
   assert.throws(() => createApi('http://api.example.com'));
 });
+test('the error code is passed on', async () => {
+  const { api } = fake(423, { error: { code: 'account_locked' } });
+  await assert.rejects(api.login('a@b.com', 'x'), (e) => e instanceof ApiError && e.code === 'account_locked');
+});

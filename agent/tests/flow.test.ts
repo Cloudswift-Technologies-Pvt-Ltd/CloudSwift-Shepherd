@@ -3,13 +3,15 @@ import { test } from 'node:test';
 import { createSignIn } from '../src/core/sign-in/flow.ts';
 
 // A pretend API, where the first password is temporary.
-function fakeApi(logoutFails = false) {
+function fakeApi(logoutFails = false, consentRequired = true) {
   return {
     login: async (_email: string, password: string) => ({
       access_token: 't',
       token_type: 'bearer' as const,
       expires_at: '',
       role: 'employee',
+      consent_required: consentRequired,
+      policy_version: '1.0',
       must_change_password: password === 'temporary',
     }),
     changePassword: async () => ({ ok: true }),
@@ -22,15 +24,19 @@ function fakeApi(logoutFails = false) {
 }
 
 test('first login goes through password change and notice', async () => {
-  const flow = createSignIn(fakeApi(), '1.0', 'device');
+  const flow = createSignIn(fakeApi(), 'device');
   assert.equal(await flow.signIn('a@b.com', 'temporary'), 'change-password');
   assert.equal(await flow.changePassword('temporary', 'a new long passphrase'), 'notice');
   assert.equal(await flow.acceptNotice(), 'signed-in');
 });
 
 test('sign-out works even when the server cannot be reached', async () => {
-  const flow = createSignIn(fakeApi(true), '1.0', 'device');
+  const flow = createSignIn(fakeApi(true), 'device');
   await flow.signIn('a@b.com', 'password');
   await assert.rejects(flow.signOut());
   assert.equal(flow.step(), 'sign-in');
+});
+test('the notice is skipped if consent was already given', async () => {
+  const flow = createSignIn(fakeApi(false, false), 'device');
+  assert.equal(await flow.signIn('a@b.com', 'password'), 'signed-in');
 });

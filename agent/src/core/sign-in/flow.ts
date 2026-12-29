@@ -6,10 +6,11 @@ type Api = ReturnType<typeof createApi>;
 
 const signedOut: Session = { signedIn: false, mustChangePassword: false, acceptedNoticeVersion: null };
 
-export function createSignIn(api: Api, noticeVersion: string, deviceId: string) {
+export function createSignIn(api: Api, deviceId: string) {
   let session = signedOut;
   let token = '';
   let email = '';
+  let noticeVersion = '';
 
   const step = (): Step => nextStep(session, noticeVersion);
 
@@ -17,7 +18,12 @@ export function createSignIn(api: Api, noticeVersion: string, deviceId: string) 
     const result = await api.login(address, password);
     token = result.access_token;
     email = address;
-    session = { signedIn: true, mustChangePassword: result.must_change_password, acceptedNoticeVersion: null };
+    noticeVersion = result.policy_version;
+    session = {
+      signedIn: true,
+      mustChangePassword: result.must_change_password,
+      acceptedNoticeVersion: result.consent_required ? null : noticeVersion,
+    };
     return step();
   }
 
@@ -40,6 +46,7 @@ export function createSignIn(api: Api, noticeVersion: string, deviceId: string) 
       session = signedOut;
       token = '';
       email = '';
+      noticeVersion = '';
       if (old) await api.logout(old);
       return step();
     },
