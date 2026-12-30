@@ -7,4 +7,5 @@ contextBridge.exposeInMainWorld('shepherd', {
   acceptNotice: () => ipcRenderer.invoke('accept-notice'),
   declineNotice: () => ipcRenderer.invoke('decline-notice'),
   signOut: () => ipcRenderer.invoke('sign-out'),
+  getNotice: () => ipcRenderer.invoke('get-notice'),
 });

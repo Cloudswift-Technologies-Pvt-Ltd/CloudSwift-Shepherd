@@ -6,6 +6,7 @@ import { getDeviceId } from '../../core/device-id.ts';
 import { createSignIn } from '../../core/sign-in/flow.ts';
 import { errorMessage } from '../../core/sign-in/messages.ts';
 import type { Step } from '../../core/sign-in/next-step.ts';
+import { NOTICE_SECTIONS, NOTICE_VERSION } from '../../core/sign-in/notice.ts';
 import { keepOnline } from '../../core/sign-in/online.ts';
 import { passwordProblems } from '../../core/sign-in/password.ts';
 
@@ -26,7 +27,7 @@ const pages: Partial<Record<Step, string>> = {
 // Sets the app up once, and returns a function that opens the window.
 export function setUpSignIn(): () => void {
   const api = createApi(process.env.SHEPHERD_API_URL ?? 'http://localhost:8000');
-  const flow = createSignIn(api, getDeviceId(path.join(app.getPath('userData'), 'device-id')));
+  const flow = createSignIn(api, getDeviceId(path.join(app.getPath('userData'), 'device-id')), NOTICE_VERSION);
 
   let window: BrowserWindow | undefined;
 
@@ -82,9 +83,11 @@ export function setUpSignIn(): () => void {
     return move(() => flow.changePassword(current, next));
   });
 
-  // The notice is still a draft, so an installed app must not record agreement to it.
+  ipcMain.handle('get-notice', () => ({ version: NOTICE_VERSION, sections: NOTICE_SECTIONS }));
+
+  // An installed app must not record agreement to a draft notice.
   ipcMain.handle('accept-notice', () => {
-    if (app.isPackaged) return 'This notice is not approved yet. Please contact your admin.';
+    if (app.isPackaged && NOTICE_VERSION.endsWith('-draft')) return 'This notice is not approved yet. Please contact your admin.';
     return move(() => flow.acceptNotice());
   });
 
