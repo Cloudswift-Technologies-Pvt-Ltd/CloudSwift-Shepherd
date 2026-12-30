@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, String
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -22,20 +22,43 @@ class Employee(Base):
     role: Mapped[str] = mapped_column(String(32), default="employee")
     team: Mapped[str | None] = mapped_column(String(100), default=None)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    password_hash: Mapped[str | None] = mapped_column(String(255), default=None)
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)
+    totp_secret: Mapped[str | None] = mapped_column(String(64), default=None)
+    failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
+class AuthSession(Base):
+    """Expiring bearer session for a signed-in employee, manager, or admin."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    employee_id: Mapped[UUID] = mapped_column(ForeignKey("employees.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
 
 class Device(Base):
-    """Windows laptop connected to an employee account."""
+    """Windows laptop registered to an employee account (unique per employee + device_id)."""
 
     __tablename__ = "devices"
+    __table_args__ = (
+        UniqueConstraint("employee_id", "device_id", name="uq_devices_employee_device"),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     employee_id: Mapped[UUID] = mapped_column(ForeignKey("employees.id"), index=True)
+    device_id: Mapped[UUID] = mapped_column(default=uuid4, index=True)
     hostname: Mapped[str] = mapped_column(String(255))
     app_version: Mapped[str | None] = mapped_column(String(64), default=None)
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
     consented_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    policy_version: Mapped[str | None] = mapped_column(String(32), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
 

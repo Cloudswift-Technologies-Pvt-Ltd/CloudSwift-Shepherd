@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     environment: str = "local"
     version: str = "dev"
     database_url: str = "postgresql+psycopg://shepherd:shepherd@localhost:5432/shepherd"
+    policy_version: str = "0.1-draft"
 
 
 @lru_cache
