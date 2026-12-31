@@ -15,7 +15,7 @@ export function isExpired(error: unknown): boolean {
 
 const signedOut: Session = { signedIn: false, mustChangePassword: false, acceptedNoticeVersion: null };
 
-export function createSignIn(api: Api, deviceId: string, noticeVersion: string) {
+export function createSignIn(api: Api, deviceId: string, noticeVersion: string, laptopName: string) {
   let session = signedOut;
   let token = '';
   let email = '';
@@ -40,7 +40,7 @@ export function createSignIn(api: Api, deviceId: string, noticeVersion: string) 
   }
 
   async function signIn(address: string, password: string): Promise<Step> {
-    const result = await api.login(address, password);
+    const result = await api.login(address, password, deviceId);
     token = result.access_token;
     email = address;
     // Agreement counts only if it was for the same version this app shows.
@@ -73,7 +73,7 @@ export function createSignIn(api: Api, deviceId: string, noticeVersion: string) 
     async acceptNotice(): Promise<Step> {
       if (outdated) throw new OutdatedNoticeError();
       const used = token;
-      await withLogin(() => api.consent(used, deviceId, noticeVersion));
+      await withLogin(() => api.consent(used, deviceId, laptopName, noticeVersion));
       // Ignore the reply if the person signed out while we were waiting.
       if (token === used) session = { ...session, acceptedNoticeVersion: noticeVersion };
       return step();

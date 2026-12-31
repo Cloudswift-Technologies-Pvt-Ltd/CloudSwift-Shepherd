@@ -43,14 +43,14 @@ export function createApi(baseUrl: string, send: typeof fetch = fetch) {
   }
 
   return {
-    login: (email: string, password: string) =>
-      post('/v1/auth/login', { email, password }) as Promise<LoginResult>,
+    login: (email: string, password: string, deviceId: string) =>
+      post('/v1/auth/login', { email, password, device_id: deviceId }) as Promise<LoginResult>,
     changePassword: (token: string, current: string, next: string) =>
       post('/v1/auth/change-password', { current_password: current, new_password: next }, token) as Promise<{ ok: boolean }>,
     logout: (token: string) => post('/v1/auth/logout', undefined, token) as Promise<void>,
     heartbeat: (token: string, deviceId: string, hostname: string, appVersion: string) =>
       post('/v1/devices/heartbeat', { device_id: deviceId, hostname, app_version: appVersion }, token) as Promise<{ last_seen_at: string }>,
-    consent: (token: string, deviceId: string, policyVersion: string) =>
-      post('/v1/devices/consent', { device_id: deviceId, accepted: true, policy_version: policyVersion }, token) as Promise<{ consented_at: string }>,
+    consent: (token: string, deviceId: string, hostname: string, policyVersion: string) =>
+      post('/v1/devices/consent', { device_id: deviceId, hostname, accepted: true, policy_version: policyVersion }, token) as Promise<{ consented_at: string }>,
   };
 }

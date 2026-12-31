@@ -27,7 +27,7 @@ const pages: Partial<Record<Step, string>> = {
 // Sets the app up once, and returns a function that opens the window.
 export function setUpSignIn(): () => void {
   const api = createApi(process.env.SHEPHERD_API_URL ?? 'http://localhost:8000');
-  const flow = createSignIn(api, getDeviceId(path.join(app.getPath('userData'), 'device-id')), NOTICE_VERSION);
+  const flow = createSignIn(api, getDeviceId(path.join(app.getPath('userData'), 'device-id')), NOTICE_VERSION, hostname());
 
   let window: BrowserWindow | undefined;
 

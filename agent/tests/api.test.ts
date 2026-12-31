@@ -14,10 +14,10 @@ function fake(status: number, reply?: object) {
 
 test('login sends the email and password', async () => {
   const { api, calls } = fake(200, { must_change_password: true });
-  const result = await api.login('asha@example.com', 'secret');
+  const result = await api.login('asha@example.com', 'secret', 'device');
   assert.equal(result.must_change_password, true);
   assert.equal(calls[0]?.url, 'https://api.example.com/v1/auth/login');
-  assert.deepEqual(JSON.parse(String(calls[0]?.init.body)), { email: 'asha@example.com', password: 'secret' });
+  assert.deepEqual(JSON.parse(String(calls[0]?.init.body)), { email: 'asha@example.com', password: 'secret', device_id: 'device' });
 });
 
 test('logout sends the token and accepts an empty reply', async () => {
@@ -28,7 +28,7 @@ test('logout sends the token and accepts an empty reply', async () => {
 
 test('a rejected request raises an error with the status', async () => {
   const { api } = fake(401, { detail: 'no' });
-  await assert.rejects(api.login('a@b.com', 'x'), (e) => e instanceof ApiError && e.status === 401);
+  await assert.rejects(api.login('a@b.com', 'x', 'device'), (e) => e instanceof ApiError && e.status === 401);
 });
 
 test('plain http is refused', () => {
@@ -36,5 +36,16 @@ test('plain http is refused', () => {
 });
 test('the error code is passed on', async () => {
   const { api } = fake(423, { error: { code: 'account_locked' } });
-  await assert.rejects(api.login('a@b.com', 'x'), (e) => e instanceof ApiError && e.code === 'account_locked');
+  await assert.rejects(api.login('a@b.com', 'x', 'device'), (e) => e instanceof ApiError && e.code === 'account_locked');
+});
+
+test('consent sends the laptop name', async () => {
+  const { api, calls } = fake(200, { consented_at: '' });
+  await api.consent('abc', 'device', 'laptop', '0.1-draft');
+  assert.deepEqual(JSON.parse(String(calls[0]?.init.body)), {
+    device_id: 'device',
+    hostname: 'laptop',
+    accepted: true,
+    policy_version: '0.1-draft',
+  });
 });
