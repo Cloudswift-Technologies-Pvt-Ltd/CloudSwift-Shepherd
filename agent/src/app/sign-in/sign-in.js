@@ -13,3 +13,6 @@ form.addEventListener('submit', async (event) => {
   button.disabled = false;
   message.textContent = result;
 });
+
+// Shows why the person was sent back here.
+message.textContent = new URLSearchParams(location.search).get('message') ?? '';

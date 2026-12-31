@@ -3,21 +3,32 @@ const agree = document.getElementById('agree');
 const decline = document.getElementById('decline');
 const message = document.getElementById('message');
 
-read.addEventListener('change', () => {
-  agree.disabled = !read.checked;
-});
+let blocked = false;
+let busy = false;
 
-agree.addEventListener('click', async () => {
-  agree.disabled = true;
-  message.textContent = await window.shepherd.acceptNotice();
-  agree.disabled = !read.checked;
-});
+// While a request is running, nothing else can be clicked.
+function refresh() {
+  read.disabled = busy || blocked;
+  agree.disabled = busy || blocked || !read.checked;
+  decline.disabled = busy;
+}
 
-decline.addEventListener('click', async () => {
-  message.textContent = await window.shepherd.declineNotice();
-});
+async function send(request) {
+  busy = true;
+  refresh();
+  message.textContent = await request();
+  busy = false;
+  refresh();
+}
 
-window.shepherd.getNotice().then(({ version, sections }) => {
+read.addEventListener('change', refresh);
+agree.addEventListener('click', () => send(() => window.shepherd.acceptNotice()));
+decline.addEventListener('click', () => send(() => window.shepherd.declineNotice()));
+
+window.shepherd.getNotice().then(({ version, sections, blocked: reason }) => {
+  blocked = reason !== '';
+  if (blocked) message.textContent = reason;
+  refresh();
   document.getElementById('version').textContent = `Notice version: ${version}`;
   document.getElementById('draft').hidden = !version.endsWith('-draft');
   const notice = document.getElementById('notice');

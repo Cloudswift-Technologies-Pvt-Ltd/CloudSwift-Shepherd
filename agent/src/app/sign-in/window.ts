@@ -4,7 +4,7 @@ import { app, BrowserWindow, ipcMain } from 'electron';
 import { createApi } from '../../core/api.ts';
 import { getDeviceId } from '../../core/device-id.ts';
 import { createSignIn } from '../../core/sign-in/flow.ts';
-import { errorMessage } from '../../core/sign-in/messages.ts';
+import { errorMessage, EXPIRED_MESSAGE, OUTDATED_MESSAGE } from '../../core/sign-in/messages.ts';
 import type { Step } from '../../core/sign-in/next-step.ts';
 import { NOTICE_SECTIONS, NOTICE_VERSION } from '../../core/sign-in/notice.ts';
 import { keepOnline } from '../../core/sign-in/online.ts';
@@ -31,9 +31,12 @@ export function setUpSignIn(): () => void {
 
   let window: BrowserWindow | undefined;
 
-  const show = (step: Step) => {
+  // The message is passed to the new page, because the old one is replaced.
+  const show = (step: Step, message = '') => {
     const page = pages[step];
-    if (page) void window?.loadFile(path.join(app.getAppPath(), 'src', 'app', 'sign-in', page));
+    if (page) {
+      void window?.loadFile(path.join(app.getAppPath(), 'src', 'app', 'sign-in', page), { query: { message } });
+    }
   };
 
   function open(): void {
@@ -52,7 +55,7 @@ export function setUpSignIn(): () => void {
     show(flow.step());
   }
 
-  const online = keepOnline(flow, hostname(), app.getVersion(), show);
+  const online = keepOnline(flow, hostname(), app.getVersion(), (step) => show(step, EXPIRED_MESSAGE));
   let signedInEmail = '';
 
   // Runs one action, then moves to whichever screen comes next.
@@ -65,8 +68,9 @@ export function setUpSignIn(): () => void {
       return messages[step];
     } catch (error) {
       online.update(flow.step());
-      if (flow.step() !== before) show(flow.step());
-      return errorMessage(error);
+      const message = errorMessage(error);
+      if (flow.step() !== before) show(flow.step(), message);
+      return message;
     }
   }
 
@@ -83,7 +87,11 @@ export function setUpSignIn(): () => void {
     return move(() => flow.changePassword(current, next));
   });
 
-  ipcMain.handle('get-notice', () => ({ version: NOTICE_VERSION, sections: NOTICE_SECTIONS }));
+  ipcMain.handle('get-notice', () => ({
+    version: NOTICE_VERSION,
+    sections: NOTICE_SECTIONS,
+    blocked: flow.isOutdated() ? OUTDATED_MESSAGE : '',
+  }));
 
   // An installed app must not record agreement to a draft notice.
   ipcMain.handle('accept-notice', () => {

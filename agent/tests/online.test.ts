@@ -46,3 +46,27 @@ test('an expired token stops the heartbeat', async () => {
   assert.deepEqual(state, { beats: 1, expired: 1 });
   mock.timers.reset();
 });
+
+test('a late reply from an old login is ignored', async () => {
+  let expired = 0;
+  const replies: ((error: Error) => void)[] = [];
+  const online = keepOnline(
+    {
+      heartbeat: () => new Promise((_done, fail) => replies.push(fail)),
+      expire: () => {
+        expired++;
+        return 'sign-in';
+      },
+    },
+    'laptop',
+    '0.1.0',
+    () => {},
+  );
+  online.update('signed-in');
+  online.update('sign-in');
+  online.update('signed-in');
+  replies[0]?.(new ApiError(401, 'invalid_token'));
+  await new Promise((done) => setImmediate(done));
+  assert.equal(expired, 0);
+  online.update('sign-in');
+});

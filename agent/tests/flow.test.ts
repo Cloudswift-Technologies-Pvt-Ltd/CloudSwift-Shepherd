@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createSignIn } from '../src/core/sign-in/flow.ts';
+import { ApiError } from '../src/core/api.ts';
+import { createSignIn, OutdatedNoticeError, SignInAgainError } from '../src/core/sign-in/flow.ts';
 
 // A pretend API, where the first password is temporary.
 function fakeApi(logoutFails = false, consentRequired = true) {
@@ -45,4 +46,38 @@ test('the notice is skipped if consent was already given', async () => {
 test('a new notice version must be accepted again', async () => {
   const flow = createSignIn(fakeApi(false, false), 'device', '1.0');
   assert.equal(await flow.signIn('a@b.com', 'password'), 'notice');
+});
+
+test('an old app cannot agree to a newer notice', async () => {
+  const flow = createSignIn(fakeApi(), 'device', '0.0');
+  assert.equal(await flow.signIn('a@b.com', 'password'), 'notice');
+  await assert.rejects(flow.acceptNotice(), OutdatedNoticeError);
+  assert.equal(flow.step(), 'notice');
+});
+
+test('a failed sign-in after a password change goes back to sign-in', async () => {
+  const api = fakeApi();
+  const flow = createSignIn(api, 'device', '0.1-draft');
+  await flow.signIn('a@b.com', 'temporary');
+  api.login = async () => {
+    throw new Error('offline');
+  };
+  await assert.rejects(flow.changePassword('temporary', 'A new long passphrase'), SignInAgainError);
+  assert.equal(flow.step(), 'sign-in');
+});
+
+test('an expired login goes back to sign-in', async () => {
+  const api = fakeApi();
+  const expired = async () => {
+    throw new ApiError(401, 'token_expired');
+  };
+  api.changePassword = expired;
+  api.consent = expired;
+  const flow = createSignIn(api, 'device', '0.1-draft');
+  for (const password of ['temporary', 'password']) {
+    await flow.signIn('a@b.com', password);
+    const action = password === 'temporary' ? flow.changePassword(password, 'x') : flow.acceptNotice();
+    await assert.rejects(action, ApiError);
+    assert.equal(flow.step(), 'sign-in');
+  }
 });

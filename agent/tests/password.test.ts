@@ -26,3 +26,7 @@ test('the email name is not allowed, in any case', () => {
 test('a capital letter is required', () => {
   assert.equal(check('river lamp orange chair').length, 1);
 });
+
+test('a short email name does not block ordinary words', () => {
+  assert.deepEqual(passwordProblems('Three green lamps here', 'Temporary-pass-123', 'hr@example.com'), []);
+});
