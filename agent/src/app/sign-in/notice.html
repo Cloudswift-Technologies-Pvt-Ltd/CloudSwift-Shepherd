@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'">
+  <title>Shepherd monitoring notice</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 24px 32px; color: #1b2733; }
+    button { padding: 10px 16px; margin: 12px 8px 0 0; border: 0; border-radius: 4px; font: inherit; }
+    #agree { background: #0b4f8a; color: white; }
+    button:disabled { opacity: 0.5; }
+    .draft { background: #fff1b8; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Employee notice</h2>
+  <p class="draft" id="draft" hidden><strong>DRAFT.</strong> This wording is not yet approved.</p>
+  <p id="version"></p>
+  <div id="notice"></div>
+  <label><input id="read" type="checkbox"> I have read this and I agree</label>
+  <div>
+    <button id="agree" disabled>Agree</button>
+    <button id="decline">Do not agree</button>
+  </div>
+  <p id="message" role="status"></p>
+  <script src="notice.js"></script>
+</body>
+</html>
